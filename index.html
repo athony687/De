@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v165</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v166</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -451,10 +451,10 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
             <label for="jofs">判定タイミング</label><output id="jofsOut" for="jofs">±0 ms</output>
             <input type="range" id="jofs" min="-150" max="150" step="1" value="0">
           </div>
-          <label class="check" for="jauto"><input type="checkbox" id="jauto" checked><span>判定タイミングを自動で合わせる <small>プレイのあと、叩いたタイミングの平均のずれに合わせて調整する</small></span></label>
+          <label class="check" for="jauto"><input type="checkbox" id="jauto"><span>判定タイミングを自動で合わせる <small>プレイのあと、叩いたタイミングの平均のずれに合わせて調整する</small></span></label>
           <label class="check" for="guide"><input type="checkbox" id="guide" checked><span>ガイド音 <small>読み込んだ譜面でノーツの位置に音を鳴らす</small></span></label>
           <label class="check" for="nagashi"><input type="checkbox" id="nagashi" checked><span>流し <small>リングに沿って指をすべらせ、入ったボタンのノーツも叩いた判定にする</small></span></label>
-          <label class="check" for="nassist"><input type="checkbox" id="nassist" checked><span>流しの補助 <small>すべらせた指がボタンに入るのが早すぎても遅すぎても、ノーツの時刻にそのボタンにいれば叩いた判定にする</small></span></label>
+          <label class="check" for="nassist"><input type="checkbox" id="nassist"><span>流しの補助 <small>すべらせた指がボタンに入るのが早すぎても遅すぎても、ノーツの時刻にそのボタンにいれば叩いた判定にする</small></span></label>
           <div class="field">
             <label for="nlv">流しの補助の強さ</label><output id="nlvOut" for="nlv">100%</output>
             <input type="range" id="nlv" min="0" max="100" step="25" value="100">
@@ -1298,7 +1298,7 @@ function buildSong(ex) {
 }
 
 /* ================= charts registry ================= */
-const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: true, nlv: 100, nauto: true, jofs: 0, jauto: true, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
+const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
 // ノーツ速度 → ノーツが出てからリングに届くまでの秒数（7.0 で約 0.46 秒）
 const approachOf = v => 3.2 / clamp(+v || 7, 1, 10);
 let SONGS = null, IMPORTS = [];
@@ -1912,6 +1912,9 @@ function loadSettings() {
     // v92 で、iPad の古い時刻の合図のせいで判定タイミングが大きく早めにずれた（-12 → -72 ms）。一度だけ元に戻す
     if (!settings.mig125) { if (+settings.jofs < -12) settings.jofs = -12; settings.mig125 = true; saveSettings(); }
     if (!settings.mig93) { if (+settings.jofs <= -60) settings.jofs = -12; settings.mig93 = true; saveSettings(); }
+    // v166：maimai と同じ許容にする。プレイの結果で判定タイミングを自動で動かすと、早く叩くくせまで「ちょうど」に合わせてしまい、
+    // maimai で FAST だらけになる。自動調整と流しの補助を一度だけオフにして、判定タイミングを ±0 に戻す（設定から戻せる）
+    if (!settings.mig166) { settings.jauto = false; settings.nassist = false; settings.jofs = 0; settings.mig166 = true; saveSettings(); }
   } catch (e) {}
 }
 function saveSettings() { try { localStorage.setItem('ringbeat:settings', JSON.stringify(settings)); } catch (e) {} }
