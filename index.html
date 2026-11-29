@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v166</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v167</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -2514,6 +2514,8 @@ function update(now, pf) {
   // なぞってタッチの所に早めに着き、そのまま指を止めて待っていた（動かないので合図が来ない）ときも、
   // そのタッチの時間になったら取る。少し前（0.4秒以内）まで動かしていた指だけ（置きっぱなしの指では取らない）
   if (!r.auto) for (const p of ptrs.values()) if (p.moved && p.lt != null && nj - p.lt < .4) sweepTouch(p, (p.x - cx) / R, (p.y - cy) / R, nj);
+  // 流しで真ん中の手前で止まった指は、少し待って（動きが止まってから 30ms）一番近づいた時刻で取る
+  if (!r.auto) for (const p of ptrs.values()) if (p.nh && (p.lt == null || nj - p.lt > .03 || nj > p.nh.n.t + W_D)) flushNagHit(p);
   const mg = missGrace();
   for (let i = r.first; i < notes.length; i++) {
     const n = notes[i];
@@ -4672,7 +4674,7 @@ function assistSweeps(nj) {
         // 早く通りすぎたのは PERFECT（遅い速さだと、ふだんの速さで指が先に行ってしまうため）、遅れて入ったのはそのぶん遅れ
         const from = Math.max(n.runT0 - ASSIST_EARLY, n.t - .6);
         if (v.tIn > n.t + W_G || out < from) continue;
-        const d = Math.max(0, v.tIn - n.t);
+        const tv = v.tc != null ? v.tc : v.tIn, d = Math.max(0, tv - n.t);
         if (!best || v.tIn < best.v.tIn) best = { v, d, raw: d };
         continue;
       }
@@ -4680,7 +4682,7 @@ function assistSweeps(nj) {
       if (!flow && out < n.t - W_G) continue;   // 印のないノーツは、ノーツの時刻の近くまでそのボタンにいた指だけ
       // raw：実際にボタンに入った時刻のずれ。snap：ノーツの時刻に一番近い、指がそのボタンにいた時刻のずれ。
       // 強さ100%ならずれなし、0%なら raw のまま。間は raw と snap を混ぜて、強さが下がるほどずれが残る
-      const snap = clamp(n.t, v.tIn, out) - n.t, raw = v.tIn - n.t, d = (1 - lv) * (raw * (1 - lv) + snap * lv);
+      const snap = clamp(n.t, v.tIn, out) - n.t, raw = (v.tc != null ? v.tc : v.tIn) - n.t, d = (1 - lv) * (raw * (1 - lv) + snap * lv);
       if (Math.abs(d) > W_D) continue;
       if (!best || Math.abs(d) < Math.abs(best.d)) best = { v, d, raw };
     }
@@ -4706,10 +4708,26 @@ function assistHold(n, nj) {
   best.used = true;
   applyHit(n, n.t + Math.max(0, best.tIn - n.t), true, best.id);
 }
+/* v167：流しで指が「ボタンを叩いた時刻」は、ボタンの真ん中の向きを指が通った時刻にする。
+   以前はボタンの範囲（扇形）に入った瞬間の時刻を使っていた。扇形の境目は真ん中より約18°手前なので、
+   ちょうどになぞってもボタンの間隔の4割くらい早い時刻になり（16分・BPM180で約30ms）、流しで FAST GREAT ばかり出ていた。
+   判定の幅・当たり判定は変えていない（同じ指の動きを、ボタンの真ん中で測るだけ）。
+   真ん中まで行かずに引き返した・止まったときは、真ん中に一番近づいた時刻を使う */
+function laneOff(a, lane) { const o = a - laneAng(lane); return Math.atan2(Math.sin(o), Math.cos(o)); }
+// 真ん中の通過を待っている判定（補助なしの流し）を、その時刻で取る。真ん中の時刻が判定の幅の外なら、入った時刻で取る（反応しなくならないように）
+function flushNagHit(p) {
+  const h = p.nh; if (!h) return;
+  p.nh = null;
+  if (!run || h.n.fin || h.n.hh) return;
+  applyHit(h.n, inWin(h.n, h.tc) ? h.tc : h.tIn, false, p.id);
+}
 function slideAcrossLanes(p, x0, y0, x1, y1, t, live) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (R * .05)));
+  // 前の合図の時刻から今の時刻までを、すべらせた道のりに割り振る（止まっていた指は直前の1フレーム分だけ）
+  const t0 = live && p.lt != null ? Math.min(t, Math.max(p.lt, t - .02)) : t;
   for (let i = 1; i <= steps; i++) {
     const nx = (x0 + (x1 - x0) * i / steps - cx) / R, ny = (y0 + (y1 - y0) * i / steps - cy) / R, d = Math.hypot(nx, ny);
+    const ti = t0 + (t - t0) * i / steps;
     let lane = -1;
     // リングの内側（中央を除く）をすべらせても、その向きのボタンに入ったことにする（回転はいつも。それ以外は流しの補助がオンのとき）
     if (d >= (live && nagashiOn() ? .3 : .62) && d <= 1.9) {
@@ -4720,8 +4738,19 @@ function slideAcrossLanes(p, x0, y0, x1, y1, t, live) {
       }
     }
     if (lane !== p.lane) {
+      if (live) flushNagHit(p);   // 真ん中を通らずに次のボタンへ行った：一番近づいた時刻で取る
       p.lane = lane; p.pend = lane >= 0 && lane !== p.hitLane;
-      if (live) { closeSweep(p.id, t); if (lane >= 0) sweeps.push({ id: p.id, lane, tIn: t, tOut: null, used: false, inner: d < .62 }); }
+      p.cl = lane >= 0 ? { off: laneOff(Math.atan2(ny, nx), lane), oc: 9, tc: ti, sv: null } : null;
+      if (live) { closeSweep(p.id, ti); if (lane >= 0) { const sv = { id: p.id, lane, tIn: ti, tOut: null, tc: ti, used: false, inner: d < .62 }; sweeps.push(sv); p.cl.sv = sv; } }
+    }
+    // このボタンの真ん中の向きに一番近づいた時刻（真ん中をまたいだら、またいだ瞬間の時刻）
+    if (lane >= 0 && p.cl) {
+      const c = p.cl, off = laneOff(Math.atan2(ny, nx), lane), ao = Math.abs(off);
+      if (c.oc > 0 && c.off * off < 0) { const tp = t0 + (t - t0) * (i - 1) / steps; c.tc = tp + (ti - tp) * Math.abs(c.off) / (Math.abs(c.off) + ao); c.oc = 0; }
+      else if (ao < c.oc) { c.oc = ao; c.tc = ti; }
+      c.off = off;
+      if (c.sv) c.sv.tc = c.tc;
+      if (p.nh) { p.nh.tc = c.tc; if (c.oc === 0) flushNagHit(p); }
     }
     if (lane < 0 || !p.pend) continue;
     const px = x0 + (x1 - x0) * i / steps, py = y0 + (y1 - y0) * i / steps;
@@ -4731,7 +4760,8 @@ function slideAcrossLanes(p, x0, y0, x1, y1, t, live) {
     press(lane, performance.now());
     if (live && settings.nagashi !== false && !assistOn() && Math.hypot(px - cx, py - cy) >= R * .62) {
       const slow = slowRuns(), n = scanCands(t, n => isHead(n) && n.lane === lane && !n.rot && n.runEnd !== 'rot' && !(slow && (n.sw || n.runEnd)))[0];
-      if (n) applyHit(n, t, false, p.id);
+      // すぐには取らず、指がボタンの真ん中を通るのを待つ（通ったら・離れたら・止まったら、その時刻で取る）
+      if (n) { p.nh = { n, tIn: ti, tc: p.cl ? p.cl.tc : ti }; if (p.cl && p.cl.oc === 0) flushNagHit(p); }
     }
   }
 }
@@ -4760,7 +4790,7 @@ function fingerMove(id, evs) {
   }
 }
 const liveT = e => (mode === 'play' && run && !run.paused && !run.auto && !run.over) ? inT(e) : null;
-function fingerUp(id, e) { if (!ptrs.has(id)) return; ptrs.delete(id); const t = liveT(e); if (t != null) closeSweep(id, t); else sweeps.length = 0; }
+function fingerUp(id, e) { if (!ptrs.has(id)) return; { const p = ptrs.get(id); if (p.nh && run && mode === 'play' && !run.over) flushNagHit(p); } ptrs.delete(id); const t = liveT(e); if (t != null) closeSweep(id, t); else sweeps.length = 0; }
 const up = e => { if (!fromTouch(e)) fingerUp(e.pointerId, e); };
 cv.addEventListener('pointerup', up, { passive: true });
 cv.addEventListener('pointercancel', up, { passive: true });
