@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v169</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v170</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -414,7 +414,12 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
         <legend>アンサー音（ノーツのちょうどの時刻に鳴る音）</legend>
         <div class="segs">
           <input type="radio" name="amode" id="a_on" value="on"><label for="a_on">あり<small>ちょうどの時刻に鳴る</small></label>
+          <input type="radio" name="amode" id="a_ns" value="noslide"><label for="a_ns">スライドだけなし<small>☆とスライドは鳴らさない</small></label>
           <input type="radio" name="amode" id="a_off" value="off"><label for="a_off">なし<small>叩いた音も鳴らさない</small></label>
+        </div>
+        <div class="field" id="avolField">
+          <label for="avol">アンサー音の大きさ</label><output id="avolOut" for="avol">100%</output>
+          <input type="range" id="avol" min="10" max="100" step="10" value="100">
         </div>
       </fieldset>
       <fieldset class="opt" id="splitField" hidden>
@@ -439,9 +444,9 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       </div>
       <label class="check" for="auto"><input type="checkbox" id="auto">オートプレイでお手本を見る</label>
       <label class="check" for="hands"><input type="checkbox" id="hands" checked><span>運指ガイド <small>ノーツに「左・右」（取る手）を出す</small></span></label>
+      <button type="submit" class="play" id="playBtn">PLAY</button>
       <button type="button" class="play" id="omkBtn">おまかせで上達（やるだけ）</button>
       <p class="best" id="omkTxt"></p>
-      <button type="submit" class="play" id="playBtn">PLAY</button>
       <button type="button" class="ghost" id="sweepBtn" hidden>流しだけ練習</button>
       <button type="button" class="ghost" id="reviewBtn" hidden>復習</button>
       <button type="button" class="ghost" id="kataBtn">認識トレーニング</button>
@@ -1155,10 +1160,12 @@ const whoosh = (t, d) => {
   s.connect(f); f.connect(gn); gn.connect(bus.gn); s.start(t); s.stop(t + d + .05);
 };
 const tick = (t, strong) => osc('square', strong ? 1760 : 1175, t, .03, strong ? .06 : .035, { rel: .025, cut: 5000 });
-const answer = t => { osc('triangle', 2093, t, .05, .1, { rel: .045 }); nz(t, .03, 'highpass', 7000, .08); };
-function se(k) {
+// v = 大きさ（1 が前と同じ大きさ）
+const answer = (t, v = 1) => { osc('triangle', 2093, t, .05, .1 * v, { rel: .045 }); nz(t, .03, 'highpass', 7000, .08 * v); };
+function se(k, n) {
   if (!AC || !bus || !run || run.demo) return;
   if (run.noAns) return;   // アンサー音なし：叩いた音も鳴らさない（曲とカウント音だけ）
+  if (run.noSlideAns && (k === 'slide' || (n && n.star))) return;   // スライドだけなし：☆とスライドの音は鳴らさない   // アンサー音なし：叩いた音も鳴らさない（曲とカウント音だけ）
   if (run.guide && (k === 'perfect' || k === 'great' || k === 'touch')) return;
   const t = AC.currentTime + .005;
   try {
@@ -1168,7 +1175,7 @@ function se(k) {
     else { osc('triangle', k === 'great' ? 1397 : 1760, t, .06, .11, { rel: .05 }); nz(t, .03, 'highpass', 6500, .07); }
   } catch (e) {}
 }
-function guideEvents(song, metro, ans) {
+function guideEvents(song, metro, ans, noSlide, vol = 1) {
   const ev = [];
   if (metro) {
     const tm = song.timing.length ? song.timing : [{ t: 0, bpm: song.bpm }];
@@ -1182,7 +1189,10 @@ function guideEvents(song, metro, ans) {
   }
   if (ans) {
     let last = -1e9;
-    for (const n of song.notes) { if (n.type === 'slide' || Math.abs(n.t - last) < 1e-3) continue; last = n.t; ev.push({ t: n.t, fn: answer }); }
+    for (const n of song.notes) {
+      if (n.type === 'slide' || (noSlide && n.star) || Math.abs(n.t - last) < 1e-3) continue;
+      last = n.t; ev.push({ t: n.t, fn: T => answer(T, vol) });
+    }
   }
   return ev.sort((a, b) => a.t - b.t);
 }
@@ -1306,7 +1316,7 @@ function buildSong(ex) {
 }
 
 /* ================= charts registry ================= */
-const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, answer: true, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
+const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, answer: true, amode: 'on', avol: 100, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
 // ノーツ速度 → ノーツが出てからリングに届くまでの秒数（7.0 で約 0.46 秒）
 const approachOf = v => 3.2 / clamp(+v || 7, 1, 10);
 let SONGS = null, IMPORTS = [];
@@ -1924,9 +1934,13 @@ function loadSettings() {
     // maimai で FAST だらけになる。自動調整と流しの補助を一度だけオフにして、判定タイミングを ±0 に戻す（設定から戻せる）
     // v168：アンサー音を「ガイド音」から分けた。前にガイド音を切っていた人は、アンサー音もなしから始める
     if (s && s.answer == null) settings.answer = s.guide !== false;
+    if (s && s.amode == null) settings.amode = settings.answer === false ? 'off' : 'on';
     if (!settings.mig166) { settings.jauto = false; settings.nassist = false; settings.jofs = 0; settings.mig166 = true; saveSettings(); }
   } catch (e) {}
 }
+const ansMode = () => ['on', 'noslide', 'off'].includes(settings.amode) ? settings.amode : 'on';
+const ansVolPct = () => clamp(Math.round(+settings.avol || 100), 10, 100);
+const ansVol = () => ansVolPct() / 100;
 function saveSettings() { try { localStorage.setItem('ringbeat:settings', JSON.stringify(settings)); } catch (e) {} }
 // 採点を maimai でらっくす 式（達成率 最大101%）に変えたので、記録は新しい名前で取り直す
 function getBest(k) { try { return JSON.parse(localStorage.getItem('ringbeat:best2:' + k) || 'null'); } catch (e) { return null; } }
@@ -2296,7 +2310,7 @@ function applyHit(n, t, assisted, pid) {
   else {
     n.hh = true; n.hj = j; n.hd = d; n.holding = true; n.rel = 0; n.lastT = t; n.hp = pid != null ? pid : downId;
     if (n.type === 'hold') press(n.lane, performance.now());
-    se('perfect');
+    se('perfect', n);
   }
 }
 const isHead = n => n.type === 'tap' || n.type === 'hold';
@@ -2479,7 +2493,7 @@ function judge(j, d, px, py, col, kind, n) {
   // 叩いたときの光のエフェクトは出さない（音だけ鳴らす）
   if (j < 3) {
     if (n && n.fw) se('fw');
-    se(kind === 'slide' ? 'slide' : kind === 'touch' ? 'touch' : j === 0 ? 'perfect' : 'great');
+    se(kind === 'slide' ? 'slide' : kind === 'touch' ? 'touch' : j === 0 ? 'perfect' : 'great', n);
   }
 }
 
@@ -3110,9 +3124,10 @@ async function startPlayInner() {
   let lead = .6;
   if (!ch.synth) {
     const au = AUDIO[ch.id], firstNote = ch.song.notes[0].t;
-    run.guide = settings.answer !== false;   // アンサー音ありのときは、叩いた音（PERFECT・GREAT・タッチ）を鳴らさない（二重に鳴らないように）
-    run.mus = guideEvents(ch.song, settings.guide !== false && !au, run.guide);
-    run.noAns = !run.guide;
+    const am = ansMode();
+    run.guide = am !== 'off';   // アンサー音ありのときは、叩いた音（PERFECT・GREAT・タッチ）を鳴らさない（二重に鳴らないように）
+    run.noAns = am === 'off'; run.noSlideAns = am === 'noslide';
+    run.mus = guideEvents(ch.song, settings.guide !== false && !au, run.guide, run.noSlideAns, ansVol());
     // 0.5倍より遅いときは、始まるまでの待ち（カウントや余白）が長くなりすぎないように縮める
     const k = run.practice ? Math.min(1, run.rate * 2) : 1;
     lead = Math.max(run.app + 1.2 * k - firstNote, ch.first + .25, (run.beat * 4 + .4) * k, .6 * k);
@@ -4397,7 +4412,8 @@ function syncForm() {
   $('#hands').checked = settings.hands !== false;
   ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : 'play'))).checked = true;
   ($('#c_' + (minusOn() ? 'minus' : 'acc'))).checked = true;
-  ($('#a_' + (settings.answer !== false ? 'on' : 'off'))).checked = true;
+  ($('#a_' + ({ on: 'on', noslide: 'ns', off: 'off' })[ansMode()])).checked = true;
+  $('#avol').value = ansVolPct(); updAvol();
   $('#prate').value = settings.prate;
   updSweepBtn();
   updSplitField();
@@ -4412,9 +4428,14 @@ document.querySelectorAll('input[name=cmode]').forEach(el => el.addEventListener
   settings.count = el.value === 'minus' ? 'minus' : 'acc'; saveSettings();
   updSplitField();
 }));
+function updAvol() { $('#avolOut').textContent = ansVolPct() + '%'; $('#avolField').hidden = ansMode() === 'off'; }
 document.querySelectorAll('input[name=amode]').forEach(el => el.addEventListener('change', () => {
-  settings.answer = el.value !== 'off'; saveSettings();
+  settings.amode = ['on', 'noslide', 'off'].includes(el.value) ? el.value : 'on'; settings.answer = settings.amode !== 'off'; saveSettings(); updAvol();
 }));
+$('#avol').addEventListener('input', () => {
+  settings.avol = +$('#avol').value; saveSettings(); updAvol();
+  try { initAudio(); if (!bus) bus = makeBus(); answer(AC.currentTime + .02, ansVol()); } catch (e) {}   // 動かしたときに今の大きさで1回鳴らす
+});
 $('#prate').addEventListener('input', () => { settings.prate = +$('#prate').value; outs(); saveSettings(); updSweepBtn(); });
 spdIn.addEventListener('input', () => { settings.nspd = +spdIn.value; outs(); saveSettings(); if (run && run.demo) run.app = approachOf(settings.nspd); });
 ofsIn.addEventListener('input', () => { settings.ofs = +ofsIn.value; outs(); saveSettings(); });
@@ -4723,6 +4744,8 @@ function assistHold(n, nj) {
   best.used = true;
   applyHit(n, n.t + Math.max(0, best.tIn - n.t), true, best.id);
 }
+/* v170：アンサー音の大きさのバー（10%〜100%、100% が前と同じ大きさ）と、「スライドだけなし」（☆の始点とスライドの音を鳴らさない）を追加。
+   曲選択の PLAY と「おまかせで上達」のボタンの順番を入れかえ、PLAY を上にした */
 /* v168：アンサー音（ノーツのちょうどの時刻に鳴る音）を、曲選択の「アンサー音 あり／なし」で切りかえられるようにした。
    なしにすると、アンサー音も自分が叩いた音（判定の音）も鳴らさない（v169。v168 では叩いた音は鳴らしていた）。
    前は「ガイド音」1つでアンサー音とカウント音（拍のカチカチ）を一緒に切っていたが、分けたので、アンサー音なしでもカウント音は残せる */
