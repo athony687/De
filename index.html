@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v167</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v168</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -409,6 +409,13 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <input type="radio" name="cmode" id="c_minus" value="minus"><label for="c_minus">マイナス<small>0が最高・ミスで減る</small></label>
         </div>
         <p class="best" id="minusGuide" hidden></p>
+      </fieldset>
+      <fieldset class="opt" id="ansField">
+        <legend>アンサー音（ノーツのちょうどの時刻に鳴る音）</legend>
+        <div class="segs">
+          <input type="radio" name="amode" id="a_on" value="on"><label for="a_on">あり<small>ちょうどの時刻に鳴る</small></label>
+          <input type="radio" name="amode" id="a_off" value="off"><label for="a_off">なし<small>叩いた音だけ鳴る</small></label>
+        </div>
       </fieldset>
       <fieldset class="opt" id="splitField" hidden>
         <legend>区間（この区間だけ等速でプレイ）</legend>
@@ -452,7 +459,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
             <input type="range" id="jofs" min="-150" max="150" step="1" value="0">
           </div>
           <label class="check" for="jauto"><input type="checkbox" id="jauto"><span>判定タイミングを自動で合わせる <small>プレイのあと、叩いたタイミングの平均のずれに合わせて調整する</small></span></label>
-          <label class="check" for="guide"><input type="checkbox" id="guide" checked><span>ガイド音 <small>読み込んだ譜面でノーツの位置に音を鳴らす</small></span></label>
+          <label class="check" for="guide"><input type="checkbox" id="guide" checked><span>カウント音 <small>音源のない譜面で、拍に合わせてカチカチ鳴らす（アンサー音とは別）</small></span></label>
           <label class="check" for="nagashi"><input type="checkbox" id="nagashi" checked><span>流し <small>リングに沿って指をすべらせ、入ったボタンのノーツも叩いた判定にする</small></span></label>
           <label class="check" for="nassist"><input type="checkbox" id="nassist"><span>流しの補助 <small>すべらせた指がボタンに入るのが早すぎても遅すぎても、ノーツの時刻にそのボタンにいれば叩いた判定にする</small></span></label>
           <div class="field">
@@ -1298,7 +1305,7 @@ function buildSong(ex) {
 }
 
 /* ================= charts registry ================= */
-const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
+const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, answer: true, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
 // ノーツ速度 → ノーツが出てからリングに届くまでの秒数（7.0 で約 0.46 秒）
 const approachOf = v => 3.2 / clamp(+v || 7, 1, 10);
 let SONGS = null, IMPORTS = [];
@@ -1914,6 +1921,8 @@ function loadSettings() {
     if (!settings.mig93) { if (+settings.jofs <= -60) settings.jofs = -12; settings.mig93 = true; saveSettings(); }
     // v166：maimai と同じ許容にする。プレイの結果で判定タイミングを自動で動かすと、早く叩くくせまで「ちょうど」に合わせてしまい、
     // maimai で FAST だらけになる。自動調整と流しの補助を一度だけオフにして、判定タイミングを ±0 に戻す（設定から戻せる）
+    // v168：アンサー音を「ガイド音」から分けた。前にガイド音を切っていた人は、アンサー音もなしから始める
+    if (s && s.answer == null) settings.answer = s.guide !== false;
     if (!settings.mig166) { settings.jauto = false; settings.nassist = false; settings.jofs = 0; settings.mig166 = true; saveSettings(); }
   } catch (e) {}
 }
@@ -3100,8 +3109,8 @@ async function startPlayInner() {
   let lead = .6;
   if (!ch.synth) {
     const au = AUDIO[ch.id], firstNote = ch.song.notes[0].t;
-    run.guide = settings.guide;
-    run.mus = guideEvents(ch.song, settings.guide && !au, settings.guide);
+    run.guide = settings.answer !== false;   // アンサー音ありのときは、叩いた音（PERFECT・GREAT・タッチ）を鳴らさない（二重に鳴らないように）
+    run.mus = guideEvents(ch.song, settings.guide !== false && !au, run.guide);
     // 0.5倍より遅いときは、始まるまでの待ち（カウントや余白）が長くなりすぎないように縮める
     const k = run.practice ? Math.min(1, run.rate * 2) : 1;
     lead = Math.max(run.app + 1.2 * k - firstNote, ch.first + .25, (run.beat * 4 + .4) * k, .6 * k);
@@ -4386,6 +4395,7 @@ function syncForm() {
   $('#hands').checked = settings.hands !== false;
   ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : 'play'))).checked = true;
   ($('#c_' + (minusOn() ? 'minus' : 'acc'))).checked = true;
+  ($('#a_' + (settings.answer !== false ? 'on' : 'off'))).checked = true;
   $('#prate').value = settings.prate;
   updSweepBtn();
   updSplitField();
@@ -4399,6 +4409,9 @@ document.querySelectorAll('input[name=pmode]').forEach(el => el.addEventListener
 document.querySelectorAll('input[name=cmode]').forEach(el => el.addEventListener('change', () => {
   settings.count = el.value === 'minus' ? 'minus' : 'acc'; saveSettings();
   updSplitField();
+}));
+document.querySelectorAll('input[name=amode]').forEach(el => el.addEventListener('change', () => {
+  settings.answer = el.value !== 'off'; saveSettings();
 }));
 $('#prate').addEventListener('input', () => { settings.prate = +$('#prate').value; outs(); saveSettings(); updSweepBtn(); });
 spdIn.addEventListener('input', () => { settings.nspd = +spdIn.value; outs(); saveSettings(); if (run && run.demo) run.app = approachOf(settings.nspd); });
@@ -4708,6 +4721,9 @@ function assistHold(n, nj) {
   best.used = true;
   applyHit(n, n.t + Math.max(0, best.tIn - n.t), true, best.id);
 }
+/* v168：アンサー音（ノーツのちょうどの時刻に鳴る音）を、曲選択の「アンサー音 あり／なし」で切りかえられるようにした。
+   なしにすると、自分が叩いた音（判定の音）だけが鳴るので、音に頼らずにリズムが取れているか確かめられる。
+   前は「ガイド音」1つでアンサー音とカウント音（拍のカチカチ）を一緒に切っていたが、分けたので、アンサー音なしでもカウント音は残せる */
 /* v167：流しで指が「ボタンを叩いた時刻」は、ボタンの真ん中の向きを指が通った時刻にする。
    以前はボタンの範囲（扇形）に入った瞬間の時刻を使っていた。扇形の境目は真ん中より約18°手前なので、
    ちょうどになぞってもボタンの間隔の4割くらい早い時刻になり（16分・BPM180で約30ms）、流しで FAST GREAT ばかり出ていた。
