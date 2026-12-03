@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v171</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v172</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -414,7 +414,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
         <legend>アンサー音（ノーツのちょうどの時刻に鳴る音）</legend>
         <div class="segs">
           <input type="radio" name="amode" id="a_on" value="on"><label for="a_on">あり<small>ちょうどの時刻に鳴る</small></label>
-          <input type="radio" name="amode" id="a_ns" value="noslide"><label for="a_ns">スライドだけなし<small>☆とスライドは鳴らさない</small></label>
+          <input type="radio" name="amode" id="a_ns" value="noslide"><label for="a_ns">スライドだけなし<small>なぞり終えた音だけ鳴らさない（☆は鳴る）</small></label>
           <input type="radio" name="amode" id="a_off" value="off"><label for="a_off">なし<small>叩いた音も鳴らさない</small></label>
         </div>
         <div class="field" id="avolField">
@@ -1165,7 +1165,7 @@ const answer = (t, v = 1) => { osc('triangle', 2093, t, .05, .1 * v, { rel: .045
 function se(k, n) {
   if (!AC || !bus || !run || run.demo) return;
   if (run.noAns) return;   // アンサー音なし：叩いた音も鳴らさない（曲とカウント音だけ）
-  if (run.noSlideAns && (k === 'slide' || (n && n.star))) return;   // スライドだけなし：☆とスライドの音は鳴らさない   // アンサー音なし：叩いた音も鳴らさない（曲とカウント音だけ）
+  if (run.noSlideAns && k === 'slide') return;   // スライドだけなし：スライドをなぞり終えた音だけ鳴らさない（☆の音は鳴らす。v172）
   if (run.guide && (k === 'perfect' || k === 'great' || k === 'touch')) return;
   const t = AC.currentTime + .005;
   try {
@@ -1190,7 +1190,7 @@ function guideEvents(song, metro, ans, noSlide, vol = 1) {
   if (ans) {
     let last = -1e9;
     for (const n of song.notes) {
-      if (n.type === 'slide' || (noSlide && n.star) || Math.abs(n.t - last) < 1e-3) continue;
+      if (n.type === 'slide' || Math.abs(n.t - last) < 1e-3) continue;   // ☆（スライドの始点）のアンサー音は「スライドだけなし」でも鳴らす
       last = n.t; ev.push({ t: n.t, fn: T => answer(T, vol) });
     }
   }
