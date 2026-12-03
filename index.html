@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v170</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v171</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -4003,7 +4003,14 @@ function frame(pf) {
     if (run && mode === 'play' && !run.demo) { const w = performance.now() - fw0; fwSum += w; fwN++; if (w > fwMax) fwMax = w; }
   }
 }
+/* v171：画面の表示の遅れの分、ノーツを先に描く。requestAnimationFrame で描いた絵が実際に画面に出るのは
+   だいたい 1〜2 フレーム後なので、そのままだとノーツがリングに着いて見えるのが判定の時刻より遅れる。
+   見た目に合わせて叩くと LATE になり、早めに叩くくせがついて maimai で FAST だらけになるので、その分を先取りして描く
+   （判定・音の時刻は動かさない） */
+let rafPrev = 0, rafDt = 1000 / 60;
+const DISP_FRAMES = 1.5;
 function frameInner(pf) {
+  { const dt = pf - rafPrev; rafPrev = pf; if (dt > 4 && dt < 50) rafDt += (dt - rafDt) * .05; }
   if (run && !run.demo && !run.paused && AC) syncClock();
   let now = 0;
   if (run) {
@@ -4018,7 +4025,8 @@ function frameInner(pf) {
     update(now, pf);
   }
   pump();
-  draw(now, pf);
+  const lead = (run && !run.demo && !run.paused && mode === 'play') ? Math.min(.04, rafDt * DISP_FRAMES / 1000) * (run.rate || 1) : 0;
+  draw(now + lead, pf);
   if (run && !run.demo && mode === 'play') hud(now);
 }
 
@@ -4877,11 +4885,14 @@ if (TOUCH_EV) {
     if (t > 0 && n - t >= 120 && e.touches.length > 1) icAdd('stale');
     const fresh = t > 0 && t <= n + 5 && t > prevTS && n - t < 300;
     if (t > prevTS && t <= n + 5) prevTS = t;
-    if (!fresh) return { timeStamp: n };
+    /* v171：maimai はセンサーに触れた瞬間で判定する。前は「合図の時刻 + ふだんの遅れ」で判定していたので、
+       ちょうどに叩いても届くまでの遅れ（数十ms）のぶん毎回 LATE 寄りになり、waiwai で早く叩くくせがついて
+       maimai で FAST だらけになっていた。新しい合図は合図の時刻（触れた瞬間）そのもので判定し、
+       古い時刻のとき（指を押したままのとき）は受け取った時刻からふだんの遅れを引いて、触れた瞬間に近づける */
+    if (!fresh) return { timeStamp: lagM == null ? n : n - lagM };
     const L = Math.max(0, n - t);
     if (L < 60) lagM = lagM == null ? L : lagM + (L - lagM) * .05;
-    if (lagM == null) return { timeStamp: n };
-    return { timeStamp: t + lagM };
+    return { timeStamp: t };
   };
   const syncTouches = (e, te) => {
     const live = new Set(), ic = icOf();
