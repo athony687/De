@@ -368,7 +368,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v172</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v173</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -4008,7 +4008,7 @@ function frame(pf) {
    見た目に合わせて叩くと LATE になり、早めに叩くくせがついて maimai で FAST だらけになるので、その分を先取りして描く
    （判定・音の時刻は動かさない） */
 let rafPrev = 0, rafDt = 1000 / 60;
-const DISP_FRAMES = 1.5;
+const DISP_FRAMES = 0;   // v173：先に描くと FAST が多すぎたので、先取りはやめる（判定は v171 の「触れた瞬間」のまま）
 function frameInner(pf) {
   { const dt = pf - rafPrev; rafPrev = pf; if (dt > 4 && dt < 50) rafDt += (dt - rafDt) * .05; }
   if (run && !run.demo && !run.paused && AC) syncClock();
