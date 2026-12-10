@@ -222,6 +222,34 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
 .wk-row button{flex:none;padding:7px 9px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 12px/1.2 var(--body);cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wk-row button.ok{border-color:var(--gold);color:var(--gold);background:rgba(255,197,61,.12)}
 @media (min-width:900px){.wk-list{grid-template-columns:1fr 1fr}}
+/* 段位道場 */
+.danbtn{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid var(--gold);background:rgba(255,197,61,.08);padding:10px 14px}
+.danbtn b{font:900 14px/1.2 var(--body);letter-spacing:.08em;color:var(--gold);white-space:nowrap}
+.danbtn span{margin-left:auto;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.danbtn:hover{background:rgba(255,197,61,.16)}
+.card.dan{width:min(620px,100%)}
+.dan h2{margin:0;text-align:center;font:900 24px var(--body);letter-spacing:.14em}
+.dan .lead{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.dan-now{margin:0;text-align:center;font:900 15px var(--body);color:var(--ink)}
+.dan-now b{color:var(--gold);font-size:20px;margin-left:4px}
+.dan-list{display:grid;gap:8px}
+.dan-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:9px 10px 9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel-2)}
+.dan-row.pass{border-color:var(--gold);background:rgba(255,197,61,.08)}
+.dan-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.dan-h b{font:900 17px/1.2 var(--body);color:var(--ink);letter-spacing:.06em}
+.dan-row.pass .dan-h b{color:var(--gold)}
+.dan-h small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dan-st{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.dan-row.pass .dan-st{color:var(--gold)}
+.dan-songs{grid-column:1;margin:0;padding-left:1.4em;font-size:12px;line-height:1.55;color:var(--ink);min-width:0}
+.dan-songs li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dan-songs small{color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.dan-row > button{grid-column:2;grid-row:1 / span 2;padding:10px 14px;border-radius:10px;border:1.5px solid var(--pink);background:rgba(255,61,154,.13);color:var(--ink);font:800 13px/1.2 var(--body);cursor:pointer;white-space:nowrap}
+.dan-row.pass > button{border-color:var(--gold);background:rgba(255,197,61,.12)}
+.omkbox.danres{border-color:var(--gold)}
+.danres h3{margin:0;text-align:center;font:900 22px var(--body);letter-spacing:.12em;color:var(--ink)}
+.danres h3.ok{color:var(--gold)}
+.danres h3.ng{color:#ff8a6b}
 .hud-acc small{font-size:12px;margin-left:2px;color:var(--muted)}
 .prog{position:absolute;left:16px;right:16px;bottom:12px;height:3px;border-radius:3px;background:rgba(196,178,255,.14);overflow:hidden;pointer-events:none}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transform-origin:left center;transform:scaleX(0)}
@@ -368,7 +396,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v173</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v174</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -390,6 +418,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
         <div class="selinfo" id="selInfo" aria-live="polite"></div>
       </div>
       <div class="weekly" id="weeklyBox" hidden></div>
+      <button type="button" class="ghost danbtn" id="danOpenBtn"><b>段位道場</b><span id="danNowTxt">段位なし</span></button>
       <button type="button" class="ghost addbtn" id="addChartBtn">＋ simai譜面を追加</button>
       </div>
       <div class="tcol tcol-set">
@@ -497,6 +526,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <li>通常の通しプレイの結果は、裏で4分割の区間ごとの記録にもなります。区間の自己ベストより良かった区間は、4分割の記録がその結果に書きかわります（リザルトに出ます）。</li>
           <li>「数え方」は、通常・練習・4分割で「達成率」か「マイナス」を選べます。マイナスは0が最高で、GREAT で −2、GOOD で −3、MISS で −5 ずつ減っていき（BREAK だけは達成率の減り方に合わせて重く数えます。BREAK が少ない譜面ほど1個が重く、ふつうの譜面で GREAT −5〜−11・MISS −20 前後です。CRITICAL 以外の PERFECT も少し減ります。曲選択に、その譜面の BREAK 1個ぶんが出ます）、リングの真ん中に出ます（途中で終了はしません）。どの譜面にも SSS+・SSS・SS・S の目安が付きます。プレイ中は、いま入っているいちばん上のランクの目安が真ん中に出ます（SSS+ の中は水色、S まではピンク、S をこえると赤）。目安は GREAT・GOOD・MISS が混ざる想定の数で、通常の通しプレイをするたびに、自分の結果（マイナスと達成率）に合わせて直っていきます。通常では達成率の記録もそのまま残ります。</li>
           <li>「今週の課題曲」は7曲で、毎週月曜に入れかわります。課題は曲ごとに「達成率 97% 以上」と「ライフ150でクリア」の2つです。</li>
+          <li>「段位道場」は、初段〜十段・皆伝・真皆伝の12コースです。決まった4曲を続けて遊び、4曲で共通のライフ（GREAT −2・GOOD −3・MISS −5）を最後まで残せば合格。1曲クリアするごとにライフが少し回復します。合格したいちばん上の段位が、曲選択に出ます。</li>
           <li>iPhoneで音が出ないときは、本体の消音スイッチを確認してください。</li>
         </ul>
         <div class="kb">
@@ -558,6 +588,16 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
     </form>
   </section>
 
+  <section id="danOv" class="overlay center" hidden aria-label="段位道場">
+    <div class="card dan">
+      <h2>段位道場</h2>
+      <p class="lead">決まった4曲を続けてプレイし、ライフを最後まで残せば合格です。ライフは4曲で共通で、GREAT −2・GOOD −3・MISS −5。1曲クリアするごとにライフが少し回復します（最初のライフより上にはなりません）。0になったらその場で不合格です。</p>
+      <p class="dan-now" id="danNow"></p>
+      <div class="dan-list" id="danList"></div>
+      <button type="button" class="ghost" id="danClose">閉じる</button>
+    </div>
+  </section>
+
   <section id="calOv" class="overlay center" hidden aria-label="音のずれを合わせる">
     <div class="card narrow">
       <h2 class="ptitle">音のずれを合わせる</h2>
@@ -601,6 +641,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       <p class="best" id="resCancel" hidden></p>
       <p class="best coach" id="resCoach" hidden></p>
       <div class="splitbox" id="resSplit" hidden></div>
+      <div class="omkbox danres" id="danBox" hidden><h3 id="danHead" hidden></h3><p id="danMsg"></p><div class="btnrow"><button type="button" class="play" id="danGoBtn">次の曲へ</button><button type="button" class="ghost" id="danStopBtn">段位をやめる</button></div></div>
       <div class="omkbox" id="omkBox" hidden><p id="omkMsg"></p><div class="btnrow"><button type="button" class="play" id="omkGoBtn">次へ</button><button type="button" class="ghost" id="omkStopBtn">おまかせを終わる</button></div></div>
       <button type="button" class="play" id="coachBtn" hidden>苦手な所を自動で練習</button>
       <div class="btnrow">
@@ -3118,7 +3159,8 @@ async function startPlayInner() {
   const prac = settings.practice && !kataCur;   // 認識トレーニングは BPM で速さを決めるので、練習の再生速度は使わない
   run = newRun(ch.song, { auto: settings.auto, practice: prac });
   run.rate = prac ? clamp(+settings.prate || .75, .1, 1) : 1;
-  if (lifeOn() && !prac && !kataCur && !settings.auto) { const n = lifeN(); run.life = { max: n, cur: n, failed: false }; }
+  if (dan && !kataCur) run.life = { max: dan.max, cur: dan.life, failed: false, dan: true };   // 段位道場：4曲で共通のライフを引きつぐ
+  else if (lifeOn() && !prac && !kataCur && !settings.auto) { const n = lifeN(); run.life = { max: n, cur: n, failed: false }; }
   else if (minusOn() && !kataCur) run.minus = { cur: 0, raw: 0 };   // マイナス：0から始めて、ミスのぶんだけ減っていく（止まらない）
   if (kataCur) run.kata = { kind: kataCur.kind, bpm: kataCur.bpm, lvl: kataCur.lvl, bars: kataCur.bars };
   let lead = .6;
@@ -3164,7 +3206,8 @@ function setMode(m) {
   pauseOv.hidden = true;
   importOv.hidden = true;
   kataOv.hidden = true;
-  if (m === 'title') { kataSaveBpm(); kataCur = null; if (omk) omkEnd(); omkInfo(); }
+  if (m === 'title') { kataSaveBpm(); kataCur = null; if (omk) omkEnd(); if (dan) danEnd(); omkInfo(); }
+  if (m !== 'title') danOv.hidden = true;
   resultOv.hidden = m !== 'result';
   hudEl.hidden = m !== 'play';
   $('#hudLife').hidden = true;
@@ -3189,6 +3232,7 @@ function pause(menu = true) {
   run.pausedAt = songAt(performance.now()); run.paused = true;
   try { AC.suspend(); } catch (e) {}
   ptrs.clear(); keys.clear(); sweeps.length = 0; centerKey = false;
+  $('#restartBtn').hidden = !!(r0Dan());   // 段位道場では1曲だけやり直せない（やめるときは「曲選択へ」）
   if (menu) { pauseOv.hidden = false; $('#resumeBtn').focus({ preventScroll: true }); }
   updPracticeUI();
 }
@@ -3388,7 +3432,7 @@ function showResult(r) {
   if (r.practice) msg = r.misses.length ? `練習モードの結果は記録されません（この回のミス ${r.cnt[3]} 個）` : '練習モードの結果は記録されません';
   else if (r.auto) msg = 'オートプレイの結果は記録されません';
   else if (r.kata) msg = kataResult(r);
-  else if (r.life && r.life.failed) msg = 'ライフが0になったので、この回の記録は残りません';
+  else if (r.life && r.life.failed) msg = r.life.dan ? 'ライフが0になりました' : 'ライフが0になったので、この回の記録は残りません';
   else {
     const prev = getBest(ch.bestKey);
     if (!prev || acc > prev.acc) { setBest(ch.bestKey, { acc, rank: rk }); msg = prev ? `自己ベスト更新（前回 ${fmtAcc(prev.acc)}%）` : '初クリア！記録を保存しました'; }
@@ -3421,6 +3465,7 @@ function showResult(r) {
   omkAfter(r, acc);
   prepShare(r, ch, acc, rk, b.hidden ? '' : b.textContent);
   $('#retryBtn').focus({ preventScroll: true });
+  danAfter(r, acc);
 }
 /* ================= 結果のシェア（Web Share API） =================
    iPad では押した直後に共有シートを出さないと止められるので、画像はリザルトを出したときに先に作っておく */
@@ -4309,7 +4354,7 @@ function lifeResult(r, ch, acc) {
     el.textContent = t;
   }
   if (r.practice || r.auto || r.kata) return;
-  if (r.life) {
+  if (r.life && !r.life.dan) {
     el.hidden = false;
     if (r.life.failed) el.textContent = `ライフ${r.life.max}：失敗（曲の ${Math.floor(r.life.prog * 100)}% まで）`;
     else {
@@ -4397,6 +4442,167 @@ $('#weeklyBox').addEventListener('click', e => {
   toast(life ? `課題曲をライフ${WEEKLY_LIFE}で選びました` : '課題曲を通常モードで選びました');
 });
 
+/* ================= 段位道場 =================
+   決まった4曲を続けてプレイし、ライフを最後まで残せば合格（maimai の段位認定と同じ形）。
+   ・ライフは4曲で共通。GREAT −2・GOOD −3・MISS −5（ライフモードと同じ）。0になったらその場で不合格。
+   ・1曲クリアするごとに少し回復する（最初のライフより上にはならない）。
+   ・段位と曲は固定なので、同じコースに何度でも挑戦できる。コースの中はレベルの低い順で、4曲目がボス。
+   ・難しさの目安：五段（14.2×4・ライフ400・回復40）は、1曲あたり −120 くらい（14.2 で SS くらい）までなら合格できる。
+     十段・皆伝はライフ300・回復20なので、1曲 −80 くらい（14.7〜14.9 で 99.4% くらい）が必要 */
+const DAN_COURSES = [
+  { id: 'd01', name: '初段', life: 500, heal: 50, songs: ['b:cphappy', 'b:cpgunjo', 'b:cpknock', 'b:etherstrike'] },
+  { id: 'd02', name: '二段', life: 500, heal: 50, songs: ['b:folern', 'b:flower', 'b:ultrabk', 'b:p1q1d2mb'] },
+  { id: 'd03', name: '三段', life: 500, heal: 50, songs: ['b:starrycolors', 'b:vallista', 'b:usm', 'b:chonight'] },
+  { id: 'd04', name: '四段', life: 400, heal: 40, songs: ['b:bluezone', 'b:ragnarok', 'b:metatron', 'b:freedomdivet'] },
+  { id: 'd05', name: '五段', life: 400, heal: 40, songs: ['b:absqueen', 'b:scarlet', 'b:grievous', 'b:destr0yer'] },
+  { id: 'd06', name: '六段', life: 400, heal: 40, songs: ['b:ginga', 'b:zeus', 'b:n3v3r', 'b:schwarz'] },
+  { id: 'd07', name: '七段', life: 350, heal: 30, songs: ['b:spica', 'b:systemz', 'b:7thsense', 'b:halo'] },
+  { id: 'd08', name: '八段', life: 350, heal: 30, songs: ['b:oshamascramb', 'b:birth', 'b:sage', 'b:ouroboros'] },
+  { id: 'd09', name: '九段', life: 300, heal: 30, songs: ['b:credits', 'b:raikiri', 'b:vertex', 'b:titania'] },
+  { id: 'd10', name: '十段', life: 300, heal: 20, songs: ['b:temptation', 'b:khymx', 'b:tsunagite', 'b:end'] },
+  { id: 'd11', name: '皆伝', life: 300, heal: 20, songs: ['b:ov3rclock', 'b:verforte', 'b:raputa', 'b:xaleid'] },
+  { id: 'd12', name: '真皆伝', life: 300, heal: 10, songs: ['b:tsunagite2', 'b:xaleid2', 'b:pandora15', 'b:vanta2'] },
+];
+const DAN_KEY = 'waiwai:dan', DAN_WAIT = 8;
+const danOv = $('#danOv');
+let dan = null, danTimer = 0;
+const r0Dan = () => !!(dan && run && run.life && run.life.dan);
+function danLoad() { try { const v = JSON.parse(localStorage.getItem(DAN_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+function danSave(st) { try { localStorage.setItem(DAN_KEY, JSON.stringify(st)); } catch (e) {} }
+const danCourse = id => DAN_COURSES.find(c => c.id === id);
+const danSongs = c => c.songs.map(id => BUNDLED.find(b => b.id === id)).filter(Boolean);
+const danLvTxt = bd => String(bd.lv || '').replace(/^Lv\./, '');
+// 合格した中でいちばん上の段位（なければ null）
+function danTop(st = danLoad()) { let top = null; for (const c of DAN_COURSES) if (st[c.id] && st[c.id].pass) top = c; return top; }
+function renderDanBtn() { const t = danTop(); $('#danNowTxt').textContent = t ? `いまの段位：${t.name}` : '段位なし（初段から挑戦）'; }
+function danRecTxt(rc, n) {
+  if (!rc) return '未挑戦';
+  if (rc.pass) return `✓ 合格 · 残りライフ ${rc.left}`;
+  if (rc.far != null) { const k = Math.floor(rc.far), pr = rc.far - k; return `不合格 · 最高 TRACK ${Math.min(n, k + 1)} の ${Math.floor(pr * 100)}% まで`; }
+  return '未挑戦';
+}
+function openDan() {
+  const st = danLoad(), top = danTop(st);
+  $('#danNow').innerHTML = top ? `いまの段位<b>${esc(top.name)}</b>` : 'まだ段位はありません。初段から挑戦しよう';
+  $('#danList').innerHTML = DAN_COURSES.map(c => {
+    const ss = danSongs(c), rc = st[c.id];
+    if (ss.length < c.songs.length) return '';
+    return `<div class="dan-row${rc && rc.pass ? ' pass' : ''}">
+      <div class="dan-h"><b>${esc(c.name)}</b><small>ライフ ${c.life} · 1曲ごとに回復 +${c.heal}</small><span class="dan-st">${esc(danRecTxt(rc, ss.length))}${rc && rc.tries ? ` · 挑戦 ${rc.tries}回` : ''}</span></div>
+      <ol class="dan-songs">${ss.map(bd => `<li>${esc(bd.title)}<small>${esc(bd.label)} ${esc(danLvTxt(bd))}</small></li>`).join('')}</ol>
+      <button type="button" data-dan="${c.id}" aria-label="${esc(c.name)}に挑戦">挑戦</button>
+    </div>`;
+  }).join('');
+  danOv.hidden = false;
+  // いま挑戦するとよさそうなコース（合格した次）を見えるところへ
+  danOv.scrollTop = 0;
+  if (!top) return;
+  const nx = DAN_COURSES[Math.min(DAN_COURSES.indexOf(top) + 1, DAN_COURSES.length - 1)];
+  const btn = $(`#danList [data-dan="${nx.id}"]`);
+  if (btn) requestAnimationFrame(() => { try { btn.scrollIntoView({ block: 'center' }); btn.focus({ preventScroll: true }); } catch (e) {} });
+}
+function danStart(cid) {
+  const c = danCourse(cid); if (!c) return;
+  if (danSongs(c).length < c.songs.length) { toast('このコースの曲が見つかりませんでした'); return; }
+  if (omk) omkEnd();
+  const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, auto: settings.auto, chart: settings.chart };
+  clearTimeout(danTimer); danTimer = 0;
+  dan = { c, i: 0, life: c.life, max: c.life, start: c.life, tracks: [], save };
+  settings.practice = settings.split = settings.life = settings.auto = false;   // 段位は等速の通しだけ
+  danOv.hidden = true;
+  initAudio();
+  danGo();
+}
+async function danGo() {
+  if (!dan) return;
+  clearTimeout(danTimer); danTimer = 0; $('#danBox').hidden = true;
+  kataCur = null;
+  const id = dan.c.songs[dan.i];
+  settings.chart = id;
+  dan.start = dan.life;
+  const ok = await startPlay();
+  if (!dan) return;
+  if (!ok) { toast('曲を始められませんでした'); setMode('title'); return; }
+  if (run) hudDiff.textContent = `段位道場 ${dan.c.name} · TRACK ${dan.i + 1}/${dan.c.songs.length} · ${playing.label} ${danLvTxt(playing)}`;
+}
+function danEnd() {
+  if (!dan) return;
+  clearTimeout(danTimer); danTimer = 0;
+  Object.assign(settings, dan.save); dan = null;
+  $('#danBox').hidden = true;
+  saveSettings();
+}
+// リザルトのあとに呼ぶ：次の曲へ進むか、合格・不合格を出す
+function danAfter(r, acc) {
+  const box = $('#danBox'), head = $('#danHead'), msg = $('#danMsg'), go = $('#danGoBtn'), stop = $('#danStopBtn');
+  $('#retryBtn').hidden = false; $('#backBtn').hidden = false; stop.hidden = false;
+  if (!dan || !r.life || !r.life.dan) { box.hidden = true; return; }
+  const d = dan, n = d.c.songs.length, failed = !!r.life.failed, lost = d.start - r.life.cur;
+  d.tracks[d.i] = { title: playing.title, acc, lost, failed, prog: failed ? (r.life.prog || 0) : 1 };
+  d.life = r.life.cur;
+  $('#retryBtn').hidden = true;   // 1曲だけのやり直しはなし
+  for (const id of ['#coachBtn', '#drillBtn', '#splitBtn', '#tokBtn']) $(id).hidden = true;
+  const life = $('#resLife'); life.hidden = false;
+  life.textContent = `段位道場 ${d.c.name} TRACK ${d.i + 1}/${n}：ライフ ${d.start} → ${r.life.cur}（−${lost}）`;
+  box.hidden = false;
+  const last = d.i >= n - 1;
+  if (!failed && !last) {
+    const heal = Math.min(d.c.heal, d.max - d.life);
+    d.life += heal;
+    const nx = BUNDLED.find(b => b.id === d.c.songs[d.i + 1]);
+    const txt = `TRACK ${d.i + 1} クリア！\nライフ ${d.life - heal}${heal ? ` → 回復 +${heal} → ${d.life}` : '（満タン）'}\n次は TRACK ${d.i + 2}「${nx.title}」${nx.label} ${danLvTxt(nx)}`;
+    d.i++;
+    head.hidden = true;
+    go.textContent = '次の曲へ'; stop.textContent = '段位をやめる';
+    $('#backBtn').hidden = true;   // 「段位をやめる」と同じなので出さない
+    let left = DAN_WAIT;
+    const tick = () => {
+      if (!dan || box.hidden || mode !== 'result') return;
+      if (left <= 0) { danTimer = 0; danGo(); return; }
+      msg.textContent = `${txt}\n（${left}秒後に自動で次へ）`; left--;
+      danTimer = setTimeout(tick, 1000);
+    };
+    tick();
+    go.focus({ preventScroll: true });
+    return;
+  }
+  // 最後の曲を終えた・ライフが0になった：合否を出して記録する
+  const pass = !failed, st = danLoad(), before = danTop(st), rc = st[d.c.id] || (st[d.c.id] = {});
+  rc.tries = (+rc.tries || 0) + 1;
+  let note = '';
+  if (pass) {
+    if (!rc.pass) note = '（初合格）';
+    else if (d.life > (+rc.left || 0)) note = `（残りライフ ベスト更新・前回 ${rc.left}）`;
+    else note = `（ベスト 残り ${rc.left}）`;
+    rc.pass = true; rc.left = Math.max(+rc.left || 0, d.life);
+  } else {
+    const far = d.i + (r.life.prog || 0);
+    if (!rc.pass && (rc.far == null || far > rc.far)) { rc.far = far; note = '（最高記録）'; }
+  }
+  danSave(st);
+  const after = danTop(st);
+  head.hidden = false; head.className = pass ? 'ok' : 'ng';
+  head.textContent = pass ? `${d.c.name} 合格` : `${d.c.name} 不合格`;
+  const lines = d.tracks.map((t, k) => `TRACK ${k + 1} ${t.title}：${t.failed ? `${Math.floor(t.prog * 100)}% で ライフ0` : `${fmtAcc(t.acc)}%（ライフ −${t.lost}）`}`);
+  let txt = (pass ? `残りライフ ${d.life} / ${d.max}${note}` : `TRACK ${d.i + 1} でライフが0になりました${note}`) + '\n' + lines.join('\n');
+  if (pass && after && after !== before) txt += `\n段位が「${after.name}」になりました！`;
+  msg.textContent = txt;
+  go.textContent = 'もう一度挑戦'; stop.hidden = true;   // 曲選択へは下のボタン
+  d.done = true;
+  renderDanBtn();
+  go.focus({ preventScroll: true });
+}
+$('#danOpenBtn').addEventListener('click', openDan);
+$('#danClose').addEventListener('click', () => { danOv.hidden = true; $('#danOpenBtn').focus({ preventScroll: true }); });
+$('#danList').addEventListener('click', e => { const b = e.target.closest('[data-dan]'); if (b) danStart(b.dataset.dan); });
+danOv.addEventListener('click', e => { if (e.target === danOv) { danOv.hidden = true; } });
+$('#danGoBtn').addEventListener('click', () => {
+  if (!dan) return;
+  clearTimeout(danTimer); danTimer = 0;
+  if (dan.done) danStart(dan.c.id); else danGo();
+});
+$('#danStopBtn').addEventListener('click', () => { setMode('title'); });
+
 function outs() {
   spdOut.textContent = `${(+settings.nspd).toFixed(2).replace(/0$/, '')}（${approachOf(settings.nspd).toFixed(2)}秒）`;
   const o = +settings.ofs; ofsOut.textContent = (o > 0 ? '+' : o < 0 ? '−' : '±') + Math.abs(o) + ' ms';
@@ -4425,7 +4631,7 @@ function syncForm() {
   $('#prate').value = settings.prate;
   updSweepBtn();
   updSplitField();
-  renderWeekly();
+  renderWeekly(); renderDanBtn();
   outs(); bestLine();
 }
 document.querySelectorAll('input[name=pmode]').forEach(el => el.addEventListener('change', () => {
@@ -4520,7 +4726,7 @@ $('#hands').addEventListener('change', () => { settings.hands = $('#hands').chec
 $('#setup').addEventListener('submit', e => { e.preventDefault(); startFromTitle(); });
 onTap($('#pauseBtn'), () => pause());
 onTap($('#resumeBtn'), () => resume());
-onTap($('#restartBtn'), () => { if (run && run.drill) startDrill(run.drill); else startPlay(); });
+onTap($('#restartBtn'), () => { if (r0Dan()) return; if (run && run.drill) startDrill(run.drill); else startPlay(); });
 onTap($('#quitBtn'), () => setMode('title'));
 $('#retryBtn').addEventListener('click', () => { if (run && run.drill) startDrill(run.drill); else startPlay(); });
 $('#sweepBtn').addEventListener('click', () => {
