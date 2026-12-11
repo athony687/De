@@ -401,7 +401,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v175</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v176</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -434,6 +434,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <input type="radio" name="pmode" id="m_prac" value="practice"><label for="m_prac">練習<small>スロー・巻き戻し</small></label>
           <input type="radio" name="pmode" id="m_split" value="split"><label for="m_split">4分割<small>区間だけプレイ</small></label>
           <input type="radio" name="pmode" id="m_life" value="life"><label for="m_life">ライフ<small>0で終了</small></label>
+          <input type="radio" name="pmode" id="m_bord" value="border"><label for="m_bord">達成率<small>切ったら終了</small></label>
         </div>
       </fieldset>
       <fieldset class="opt" id="countField">
@@ -459,6 +460,10 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       <fieldset class="opt" id="splitField" hidden>
         <legend>区間（この区間だけ等速でプレイ）</legend>
         <div class="segs" id="splitSegs"></div>
+      </fieldset>
+      <fieldset class="opt" id="bordField" hidden>
+        <legend>達成率（取りこぼしで、ここまで届かなくなったら終了）</legend>
+        <div class="segs" id="bordSegs"></div>
       </fieldset>
       <fieldset class="opt" id="lifeField" hidden>
         <legend>ライフ（GREAT −2・GOOD −3・MISS −5。0になったら終了）</legend>
@@ -2529,6 +2534,7 @@ function judge(j, d, px, py, col, kind, n) {
   if (n && n.brk) { r.got += w * BRK_BASE[j][q]; r.bonus += BRK_BONUS[j][q]; r.bjn++; }
   else r.got += w * NRM_BASE[j];
   if (crit) r.cp++;
+  if (r.bord && !r.over && achieve(r, true) < r.bord.thr - 1e-9) bordFail(r);
   r.dx += j === 0 ? (crit ? 3 : 2) : j === 1 ? 1 : 0;
   if (j < 3) { r.combo++; if (r.combo > r.maxc) r.maxc = r.combo; r.comboAt = performance.now(); } else { r.combo = 0; if (n && r.practice) addMiss(n.type === 'slide' ? n.s1 : n.t); }
   let fl = '';
@@ -3166,7 +3172,8 @@ async function startPlayInner() {
   run.rate = prac ? clamp(+settings.prate || .75, .1, 1) : 1;
   if (dan && !kataCur) run.life = { max: dan.max, cur: dan.life, failed: false, dan: true, cont: !!dan.c.cont };   // 段位道場：4曲で共通のライフを引きつぐ
   else if (lifeOn() && !prac && !kataCur && !settings.auto) { const n = lifeN(); run.life = { max: n, cur: n, failed: false }; }
-  else if (minusOn() && !kataCur) run.minus = { cur: 0, raw: 0 };   // マイナス：0から始めて、ミスのぶんだけ減っていく（止まらない）
+  else if (bordOn() && !prac && !kataCur && !settings.auto) run.bord = { thr: bordN(), failed: false };
+  if (!run.life && !run.bord && minusOn() && !kataCur) run.minus = { cur: 0, raw: 0 };   // マイナス：0から始めて、ミスのぶんだけ減っていく（止まらない）
   if (kataCur) run.kata = { kind: kataCur.kind, bpm: kataCur.bpm, lvl: kataCur.lvl, bars: kataCur.bars };
   let lead = .6;
   if (!ch.synth) {
@@ -3422,7 +3429,7 @@ function showResult(r) {
   else if (r.drill) { b.textContent = '流し練習' + (rateUI() ? ' ' + r.rate.toFixed(2).replace(/0$/, '') + 'x' : ''); b.className = 'badge auto'; b.hidden = false; }
   else if (r.practice) { b.textContent = 'PRACTICE ' + r.rate.toFixed(2).replace(/0$/, '') + 'x'; b.className = 'badge auto'; b.hidden = false; }
   else if (r.auto) { b.textContent = 'AUTO PLAY'; b.className = 'badge auto'; b.hidden = false; }
-  else if (r.life && r.life.failed) { b.textContent = 'FAILED'; b.className = 'badge fail'; b.hidden = false; }
+  else if ((r.life && r.life.failed) || (r.bord && r.bord.failed)) { b.textContent = 'FAILED'; b.className = 'badge fail'; b.hidden = false; }
   else if (r.cp === r.units) { b.textContent = 'ALL PERFECT+'; b.className = 'badge'; b.hidden = false; }
   else if (r.cnt[0] === r.units) { b.textContent = 'ALL PERFECT'; b.className = 'badge'; b.hidden = false; }
   else if (r.cnt[2] + r.cnt[3] === 0) { b.textContent = 'FULL COMBO+'; b.className = 'badge fc'; b.hidden = false; }
@@ -3437,6 +3444,7 @@ function showResult(r) {
   if (r.practice) msg = r.misses.length ? `練習モードの結果は記録されません（この回のミス ${r.cnt[3]} 個）` : '練習モードの結果は記録されません';
   else if (r.auto) msg = 'オートプレイの結果は記録されません';
   else if (r.kata) msg = kataResult(r);
+  else if (r.bord && r.bord.failed) msg = `${r.bord.thr}%（${bordName(r.bord.thr)}）に届かなくなったので、この回の記録は残りません`;
   else if (r.life && r.life.failed) msg = r.life.dan ? 'ライフが0になりました' : 'ライフが0になったので、この回の記録は残りません';
   else {
     const prev = getBest(ch.bestKey);
@@ -3454,7 +3462,7 @@ function showResult(r) {
   $('#resBest').textContent = msg;
   lifeResult(r, ch, acc);
   lastLog = makeLog(r, ch); logBtn.hidden = !lastLog;
-  if (r.kata || (r.life && r.life.failed)) { for (const id of ['#resTim', '#resNag', '#resCancel', '#coachBtn', '#drillBtn', '#resSplit', '#splitBtn', '#tokBtn']) $(id).hidden = true; nextDrill = null; coachPlan = null; }
+  if (r.kata || (r.life && r.life.failed) || (r.bord && r.bord.failed)) { for (const id of ['#resTim', '#resNag', '#resCancel', '#coachBtn', '#drillBtn', '#resSplit', '#splitBtn', '#tokBtn']) $(id).hidden = true; nextDrill = null; coachPlan = null; }
   else {
     timingResult(r);
     sweepResult(r);
@@ -3759,7 +3767,7 @@ function updSplitField() {
   const f = $('#splitField'), box = $('#splitSegs'), ch = currentChart();
   const on = !!settings.split && !settings.practice;
   f.hidden = !on;
-  $('#playBtn').textContent = settings.practice ? 'PRACTICE' : on ? `区間${splitK() + 1}をプレイ` : lifeOn() ? `ライフ${lifeN()}でプレイ` : 'PLAY';
+  $('#playBtn').textContent = settings.practice ? 'PRACTICE' : on ? `区間${splitK() + 1}をプレイ` : lifeOn() ? `ライフ${lifeN()}でプレイ` : bordOn() ? `${bordName(bordN())}（${bordN()}%）でプレイ` : 'PLAY';
   updLifeField();
   if (!on) return;
   const secs = ch && ch.song ? splitSecs(ch.song.notes) : [], hist = ch ? getSplitHist(ch.id) : [];
@@ -4275,6 +4283,20 @@ songBox.addEventListener('click', e => {
 const LIFE_OPTS = [300, 150, 50, 10, 1], LIFE_DMG = [0, 2, 3, 5];
 const lifeN = () => LIFE_OPTS.includes(+settings.lifeN) ? +settings.lifeN : 150;
 const lifeOn = () => !!settings.life && !settings.practice && !settings.split;
+/* 達成率チャレンジ：決めた達成率（SSS+〜S）に、残りを全部 CRITICAL PERFECT にしても届かなくなったら、その場で終了。
+   最後まで残ればクリアで、目標ごとに達成率のベストを残す */
+const BORD_OPTS = [[100.5, 'SSS+'], [100, 'SSS'], [99.5, 'SS+'], [99, 'SS'], [98, 'S+'], [97, 'S']];
+const bordN = () => BORD_OPTS.some(o => o[0] === +settings.bordN) ? +settings.bordN : 100;
+const bordName = v => (BORD_OPTS.find(o => o[0] === v) || [v, ''])[1];
+const bordOn = () => !!settings.border && !settings.life && !settings.practice && !settings.split;
+function getBordRec(k) { try { const v = JSON.parse(localStorage.getItem('waiwai:bord:' + k) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+function setBordRec(k, v) { try { localStorage.setItem('waiwai:bord:' + k, JSON.stringify(v)); } catch (e) {} }
+function bordFail(r) {
+  r.over = true; r.bord.failed = true; r.bord.prog = r.units ? r.jn / r.units : 0;
+  stopTrack(true);
+  toast(`${r.bord.thr}%（${bordName(r.bord.thr)}）に届かなくなりました`);
+  setTimeout(() => { if (run === r && mode === 'play') showResult(r); }, 900);
+}
 // 数え方「マイナス」：0が最高で、GREAT −2・GOOD −3・MISS −5 ずつ減っていく（BREAK は重み付け。下の brkMinus）。通常・練習・4分割で選べる
 const minusOn = () => settings.count === 'minus';
 const minusTxt = v => v ? '-' + v : '0';
@@ -4321,8 +4343,14 @@ function getLifeRec(k) { try { const v = JSON.parse(localStorage.getItem('waiwai
 function setLifeRec(k, v) { try { localStorage.setItem('waiwai:life:' + k, JSON.stringify(v)); } catch (e) {} }
 // 曲選択：ライフのときだけ、ライフの大きさを選ぶボタンを出す（下に、その曲でクリアしたときの残りを出す）
 function updLifeField() {
-  const f = $('#lifeField'), on = lifeOn();
-  f.hidden = !on; $('#countField').hidden = on;
+  const f = $('#lifeField'), on = lifeOn(), bo = bordOn();
+  f.hidden = !on; $('#countField').hidden = on || bo;
+  $('#bordField').hidden = !bo;
+  if (bo) {
+    const ch = currentChart(), rec = ch ? getBordRec(ch.bestKey) : {}, cur = bordN();
+    $('#bordSegs').innerHTML = BORD_OPTS.map(([v, nm], k) =>
+      `<input type="radio" name="bordn" id="bd${k}" value="${v}"${v === cur ? ' checked' : ''}><label for="bd${k}">${nm}<small>${v}%</small><small>${rec[v] != null ? 'クリア ' + fmtAcc(rec[v]) + '%' : '未クリア'}</small></label>`).join('');
+  }
   { const mg = $('#minusGuide'), gs = !on && minusOn() ? rankGuides(currentChart()) : null;
     mg.hidden = !gs; if (gs) mg.textContent = `この譜面の目安：${guideLine(gs)}` + brkInfo(currentChart()); }
   if (!on) return;
@@ -4330,6 +4358,10 @@ function updLifeField() {
   $('#lifeSegs').innerHTML = LIFE_OPTS.map(v =>
     `<input type="radio" name="lifen" id="lf${v}" value="${v}"${v === cur ? ' checked' : ''}><label for="lf${v}">${v}<small>${rec[v] != null ? '残り ' + rec[v] : '未クリア'}</small></label>`).join('');
 }
+$('#bordSegs').addEventListener('change', e => {
+  if (e.target.name !== 'bordn') return;
+  settings.bordN = +e.target.value; saveSettings(); updSplitField();
+});
 $('#lifeSegs').addEventListener('change', e => {
   if (e.target.name !== 'lifen') return;
   settings.lifeN = +e.target.value; saveSettings(); updSplitField();
@@ -4368,7 +4400,17 @@ function lifeResult(r, ch, acc) {
       el.textContent = `ライフ${r.life.max}：クリア！残り ${r.life.cur}` + (prev == null ? '（初クリア）' : r.life.cur > prev ? `（ベスト更新・前回 残り${prev}）` : `（ベスト 残り${prev}）`);
     }
   }
-  if (r.life && r.life.failed) return;
+  if (r.bord) {
+    el.hidden = false;
+    const nm = `${bordName(r.bord.thr)}（${r.bord.thr}%）`;
+    if (r.bord.failed) el.textContent = `達成率 ${nm}：失敗（曲の ${Math.floor(r.bord.prog * 100)}% まで）`;
+    else {
+      const rec = getBordRec(ch.bestKey), prev = rec[r.bord.thr];
+      if (prev == null || acc > prev) { rec[r.bord.thr] = acc; setBordRec(ch.bestKey, rec); }
+      el.textContent = `達成率 ${nm}：クリア！` + (prev == null ? '（初クリア）' : acc > prev ? `（ベスト更新・前回 ${fmtAcc(prev)}%）` : `（ベスト ${fmtAcc(prev)}%）`);
+    }
+  }
+  if ((r.life && r.life.failed) || (r.bord && r.bord.failed)) return;
   const m = weeklyRecord(ch, acc, r);
   if (m) { wk.textContent = m; wk.hidden = false; }
 }
@@ -4440,7 +4482,7 @@ $('#weeklyBox').addEventListener('click', e => {
   const b = e.target.closest('[data-wk]'); if (!b) return;
   const id = b.dataset.id; if (!BUNDLED.some(x => x.id === id)) return;
   const life = b.dataset.wk === 'life';
-  settings.chart = id; settings.practice = false; settings.split = false; settings.life = life;
+  settings.chart = id; settings.practice = false; settings.split = false; settings.life = life; settings.border = false;
   if (life) settings.lifeN = WEEKLY_LIFE;
   saveSettings(); syncForm(); centerSel(true);
   if (STORED[id] && !AUDIO[id]) ensureAudio(id);
@@ -4533,10 +4575,10 @@ function danStart(cid) {
   if (c.shin && !danShinOpen()) { toast('真段位は、段位認定の十段に合格すると挑戦できます'); return; }
   if (danSongs(c).length < c.songs.length) { toast('このコースの曲が見つかりませんでした'); return; }
   if (omk) omkEnd();
-  const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, auto: settings.auto, chart: settings.chart };
+  const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto, chart: settings.chart };
   clearTimeout(danTimer); danTimer = 0;
   dan = { c, i: 0, life: c.life, max: c.life, start: c.life, tracks: [], save, zero: -1 };
-  settings.practice = settings.split = settings.life = settings.auto = false;   // 段位は等速の通しだけ
+  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;   // 段位は等速の通しだけ
   danOv.hidden = true;
   initAudio();
   danGo();
@@ -4653,7 +4695,7 @@ function syncForm() {
   $('#nlv').value = nlvPct(); $('#nsize').value = nsizePct(); $('#nauto').checked = settings.nauto !== false;
   $('#jofs').value = jofsMs(); $('#jauto').checked = settings.jauto !== false;
   $('#hands').checked = settings.hands !== false;
-  ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : 'play'))).checked = true;
+  ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : settings.border ? 'bord' : 'play'))).checked = true;
   ($('#c_' + (minusOn() ? 'minus' : 'acc'))).checked = true;
   ($('#a_' + ({ on: 'on', noslide: 'ns', off: 'off' })[ansMode()])).checked = true;
   $('#avol').value = ansVolPct(); updAvol();
@@ -4664,8 +4706,8 @@ function syncForm() {
   outs(); bestLine();
 }
 document.querySelectorAll('input[name=pmode]').forEach(el => el.addEventListener('change', () => {
-  settings.practice = el.value === 'practice'; settings.split = el.value === 'split'; settings.life = el.value === 'life'; saveSettings();
-  updSweepBtn();
+  settings.practice = el.value === 'practice'; settings.split = el.value === 'split'; settings.life = el.value === 'life'; settings.border = el.value === 'border'; saveSettings();
+  updSweepBtn(); updSplitField();
 }));
 document.querySelectorAll('input[name=cmode]').forEach(el => el.addEventListener('change', () => {
   settings.count = el.value === 'minus' ? 'minus' : 'acc'; saveSettings();
@@ -5550,8 +5592,8 @@ function omkInfo() {
 }
 function omkStart() {
   omk = { st: omkLoad(), set: 0, step: null, chart: null, first: null, used: [],
-    save: { practice: settings.practice, split: settings.split, life: settings.life, auto: settings.auto } };
-  settings.practice = settings.split = settings.life = settings.auto = false;
+    save: { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto } };
+  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;
   omkNextSet();
 }
 function omkEnd() {
