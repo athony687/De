@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v180</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v181</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -4839,44 +4839,73 @@ function vsList(st) {
   }
   return st.list;
 }
-/* ボットの判定（ゴースト）を作る。r は newRun で作ったこのプレイのデータ。
-   決めた達成率になるまで、ノーツを1つずつ選んで1段ずつ落とす（CRITICAL PERFECT → … → MISS）。
-   混んでいる所（前後 0.4 秒のノーツ数）のノーツほど選ばれやすい。同じボットと同じ曲なら毎回同じ結果 */
-const VS_STN = [[0, 0], [1, 0], [2, 0], [3, 0]], VS_STB = [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0], [3, 0]];
+/* ボットの判定（ゴースト）を作る。r は newRun で作ったこのプレイのデータ。同じボットと同じ曲なら毎回同じ結果。
+   v181：前は「混んでいる所」だけで落とすノーツを選んでいたので、かんたんな所でミスしたり、むずかしい所を完璧に通したり、
+   BREAK がいつも満点だったりして不自然だった。いまは人がミスする所に寄せる：
+   ・ノーツごとの難しさ w ＝ 区間の重さ（2小節ずつの重さを、曲の中央値で割って3乗。かんたんな所は 0.1 くらい、むずかしい所は 3〜5）
+     × ノーツの種類（スライド 1.5・回転/流し 1.3・ホールド 1.15・タッチ 0.7・同時押し +0.3）× 速さ（前のノーツとの間が短いほど重い）
+   ・プレイの「苦しさ」x を1つ決めて、ノーツが PERFECT 以外になる確率を 1 − exp(−x·w) にする。外れたときは、
+     難しいノーツほど GOOD・MISS になりやすい（かんたんなノーツはほぼ GREAT どまり）。
+   ・BREAK は CRITICAL（2600）を外しやすくする（ふつうのノーツの4倍）。外れても多くは 2550・2500 で、GREAT 以下はまれ。
+   ・決めた達成率になるように、x を二分探索で決める。 */
 function vsGhost(r, o) {
   const ns = r.notes, N = ns.length, max = 100 + (r.nBrk ? 1 : 0), rnd = rng32(o.seed ^ 0x51ed);
   const cond = (rnd() + rnd() + rnd() - 1.5) * .08;   // その日の調子（強さが ±0.1 くらいゆれる）
   const target = Math.min(vsAccOf((o.lv != null ? o.lv : o.skill) - o.skill - cond), max);
   const tj = n => n.type === 'slide' ? (n.s1 != null ? n.s1 : n.t) : n.t + (n.dur || 0);
   const order = ns.map((n, i) => i).sort((a, b) => tj(ns[a]) - tj(ns[b])), times = order.map(i => tj(ns[i]));
-  const cum = new Float64Array(N); let lo = 0, hi = 0, acc = 0;
+  // 区間の重さ（hardBlocks と同じ数え方）
+  const bw = Math.max((r.beat || .5) * 8, 1.6), t0 = N ? Math.min(...ns.map(n => n.t)) : 0, load = [];
+  const kind = n => n.type === 'slide' ? 1.5 : isTouch(n) ? .7 : (n.rot || n.sw) ? 1.3 : (n.type === 'hold' || n.type === 'thold') ? 1.15 : 1;
+  for (const n of ns) { const k = Math.floor((n.t - t0) / bw); load[k] = (load[k] || 0) + kind(n); }
+  const byT = ns.slice().sort((a, b) => a.t - b.t), chord = new Set(), prevDt = new Map();
+  for (let i = 1; i < byT.length; i++) {
+    const a = byT[i - 1], b = byT[i];
+    if (Math.abs(b.t - a.t) < .006) { chord.add(a); chord.add(b); const k = Math.floor((b.t - t0) / bw); load[k] = (load[k] || 0) + .4; }
+  }
+  let last = -1e9;
+  for (let i = 0; i < byT.length; i++) {
+    const n = byT[i];
+    if (i && Math.abs(n.t - byT[i - 1].t) >= .006) last = byT[i - 1].t;
+    prevDt.set(n, n.t - last);
+  }
+  const ls = load.filter(v => v > 0).sort((a, b) => a - b), med = ls[ls.length >> 1] || 1;
+  const w = new Float64Array(N), u = new Float64Array(N), v = new Float64Array(N);
   for (let k = 0; k < N; k++) {
-    const t = times[k];
-    while (times[lo] < t - .4) lo++;
-    while (hi < N && times[hi] <= t + .4) hi++;
-    acc += hi - lo; cum[k] = acc;
+    const n = ns[order[k]], bl = clamp(Math.pow((load[Math.floor((n.t - t0) / bw)] || med) / med, 3), .08, 6);
+    const sp = clamp(Math.pow(.25 / Math.max(.04, prevDt.get(n)), .6), .6, 2.2);
+    w[k] = bl * (kind(n) + (chord.has(n) ? .3 : 0)) * sp;
+    u[k] = rnd(); v[k] = rnd();
   }
   const tw = r.totalW || 1;
-  const lossOf = (n, s) => {
-    const w = noteW(n), [j, q] = (n.brk ? VS_STB : VS_STN)[s];
-    return n.brk ? w * (1 - BRK_BASE[j][q]) / tw * 100 + (r.nBrk ? (1 - BRK_BONUS[j][q]) / r.nBrk : 0) : w * (1 - NRM_BASE[j]) / tw * 100;
+  const lossOf = (n, j, q) => n.brk ? noteW(n) * (1 - BRK_BASE[j][q]) / tw * 100 + (r.nBrk ? (1 - BRK_BONUS[j][q]) / r.nBrk : 0) : noteW(n) * (1 - NRM_BASE[j]) / tw * 100;
+  // 苦しさ x のときの、k 番目のノーツの判定 [j, q]
+  const judgeAt = (k, x) => {
+    const n = ns[order[k]], s = clamp(x * w[k], 0, 4);
+    if (n.brk) {
+      if (u[k] >= 1 - Math.exp(-x * w[k] * 4)) return [0, 0];
+      const pm = Math.min(.12, .005 + .02 * s), pg = Math.min(.18, .01 + .03 * s), pgr = Math.min(.35, .06 + .07 * s), p50 = .35;
+      const y = v[k];
+      return y < pm ? [3, 0] : y < pm + pg ? [2, 0] : y < pm + pg + pgr ? [1, 0] : y < pm + pg + pgr + p50 ? [0, 2] : [0, 1];
+    }
+    if (u[k] >= 1 - Math.exp(-x * w[k])) return [0, 0];
+    const pm = Math.min(.45, .01 + .1 * s * s), pg = Math.min(.3, .04 + .1 * s), y = v[k];
+    return y < pm ? [3, 0] : y < pm + pg ? [2, 0] : [1, 0];
   };
-  const st = new Uint8Array(N), need = max - target;
-  let loss = 0, guard = N * 12 + 2000;
-  while (N && loss < need - 1e-9 && guard-- > 0) {
-    const x = rnd() * cum[N - 1];
-    let a = 0, b = N - 1;
-    while (a < b) { const m = (a + b) >> 1; if (cum[m] > x) b = m; else a = m + 1; }
-    const n = ns[order[a]], S = n.brk ? VS_STB : VS_STN;
-    if (st[a] >= S.length - 1) continue;
-    const l0 = lossOf(n, st[a]); st[a]++; loss += lossOf(n, st[a]) - l0;
-  }
-  const pre = new Float64Array(N), cnt = [0, 0, 0, 0]; let s = 0, cp = 0;
+  const lossAt = x => { let l = 0; for (let k = 0; k < N; k++) { const [j, q] = judgeAt(k, x); l += lossOf(ns[order[k]], j, q); } return l; };
+  const need = max - target;
+  let lo = 0, hi = 1;
+  while (hi < 1e4 && lossAt(hi) < need) hi *= 2;
+  for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (lossAt(m) < need) lo = m; else hi = m; }
+  const x = need <= 1e-9 ? 0 : hi;
+  const pre = new Float64Array(N), cnt = [0, 0, 0, 0];
+  let s = 0, cp = 0, b50 = 0;
   for (let k = 0; k < N; k++) {
-    const n = ns[order[k]], [j, q] = (n.brk ? VS_STB : VS_STN)[st[k]];
-    s += lossOf(n, st[k]); pre[k] = s; cnt[j]++; if (j === 0 && q === 0) cp++;
+    const n = ns[order[k]], [j, q] = judgeAt(k, x);
+    s += lossOf(n, j, q); pre[k] = s; cnt[j]++; if (j === 0 && q === 0) cp++;
+    if (n.brk && j === 0 && q > 0) b50++;
   }
-  return { times, pre, max, acc: max - s, cnt, cp };
+  return { times, pre, max, acc: max - s, cnt, cp, b50 };
 }
 // 曲の時刻 t までのボットの達成率（101% から失った分を引いた値）
 function vsBotAt(g, t) {
