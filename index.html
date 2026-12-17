@@ -255,6 +255,42 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
 .danres h3{margin:0;text-align:center;font:900 22px var(--body);letter-spacing:.12em;color:var(--ink)}
 .danres h3.ok{color:var(--gold)}
 .danres h3.ng{color:#ff8a6b}
+/* オトモダチ対戦 */
+.vsbtn{border-color:var(--cyan);background:rgba(61,220,255,.07)}
+.vsbtn b{color:var(--cyan)}
+.vsbtn:hover{background:rgba(61,220,255,.14)}
+.vs-cls{display:flex;align-items:center;gap:14px;justify-content:center;flex-wrap:wrap}
+.vs-badge{display:inline-grid;place-items:center;min-width:76px;padding:8px 12px;border-radius:12px;border:2px solid var(--cyan);font:900 26px/1 var(--display);letter-spacing:.04em;color:var(--ink);background:rgba(61,220,255,.08)}
+.vs-badge.lg{border-color:var(--gold);color:var(--gold);background:rgba(255,197,61,.1);font-size:20px}
+.vs-cp{display:grid;gap:6px;min-width:180px;font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.vs-cp b{color:var(--ink);font-size:16px}
+.vs-cp i{display:block;height:8px;border-radius:8px;background:rgba(196,178,255,.14);overflow:hidden}
+.vs-cp u{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold))}
+.vs-sub{margin:0;text-align:center;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vs-row{grid-template-columns:1fr auto}
+.vs-row.boss{border-color:var(--gold);background:rgba(255,197,61,.08)}
+.vs-tier{font:900 11px/1 var(--body);letter-spacing:.08em;padding:4px 6px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.vs-row.t-down .vs-tier{color:#8fe3a0;border-color:rgba(143,227,160,.5)}
+.vs-row.t-same .vs-tier{color:var(--cyan);border-color:rgba(61,220,255,.5)}
+.vs-row.t-up .vs-tier{color:var(--pink);border-color:rgba(255,61,154,.5)}
+.vs-row.boss .vs-tier{color:var(--gold);border-color:var(--gold)}
+.vs-song{grid-column:1;margin:0;font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vs-song small{color:var(--muted);margin-left:5px;font-variant-numeric:tabular-nums}
+.vs-gain{font-size:11px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.vs-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.vs-tools button{flex:1}
+.omkbox.vsres{border-color:var(--cyan)}
+.vsres h3{margin:0;text-align:center;font:900 26px var(--display);letter-spacing:.16em;color:var(--ink)}
+.vsres h3.win{color:var(--gold)}
+.vsres h3.lose{color:#ff8a6b}
+.hud-vs{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0}
+.hud-vs small{font:700 10px/1.2 var(--body);letter-spacing:.06em;color:var(--muted);max-width:10em;overflow:hidden;text-overflow:ellipsis}
+.hud-vs b{font:900 15px/1 var(--display)}
+.hud-vs b i{font-style:normal;font-size:12px;margin-left:6px}
+.hud-vs .up{color:var(--cyan)}
+.hud-vs .dn{color:var(--pink)}
+.hud-vs:not([hidden]) ~ .hud-acc{margin-left:0}
+.hud-vs[hidden]{display:none}
 .hud-acc small{font-size:12px;margin-left:2px;color:var(--muted)}
 .prog{position:absolute;left:16px;right:16px;bottom:12px;height:3px;border-radius:3px;background:rgba(196,178,255,.14);overflow:hidden;pointer-events:none}
 .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transform-origin:left center;transform:scaleX(0)}
@@ -368,6 +404,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
     <div class="hud-song"><strong id="hudTitle">Neon Circuit</strong><span id="hudDiff">BASIC</span></div>
     <button id="pMenuBtn" class="pmenu" type="button" aria-expanded="false" aria-controls="practice" hidden>練習 <b id="pMenuRate">0.75x</b><span class="chev" aria-hidden="true">▾</span></button>
     <div class="hud-life" id="hudLife" hidden><small>LIFE</small><span id="hudLifeN">150</span></div>
+    <div class="hud-vs" id="hudVs" hidden aria-live="off"><small id="hudVsName">VS</small><b><span id="hudVsBot">101.0000</span><i id="hudVsD"></i></b></div>
     <div class="hud-acc"><span id="hudAcc">101.0000</span><small>%</small></div>
     <button id="fsBtn" class="icon-btn fs-btn" type="button" aria-label="全画面表示"></button>
   </div>
@@ -401,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v176</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v177</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -424,6 +461,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       </div>
       <div class="weekly" id="weeklyBox" hidden></div>
       <button type="button" class="ghost danbtn" id="danOpenBtn"><b>段位道場</b><span id="danNowTxt">段位なし</span></button>
+      <button type="button" class="ghost danbtn vsbtn" id="vsOpenBtn"><b>オトモダチ対戦</b><span id="vsNowTxt">B5</span></button>
       <button type="button" class="ghost addbtn" id="addChartBtn">＋ simai譜面を追加</button>
       </div>
       <div class="tcol tcol-set">
@@ -537,6 +575,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <li>「数え方」は、通常・練習・4分割で「達成率」か「マイナス」を選べます。マイナスは0が最高で、GREAT で −2、GOOD で −3、MISS で −5 ずつ減っていき（BREAK だけは達成率の減り方に合わせて重く数えます。BREAK が少ない譜面ほど1個が重く、ふつうの譜面で GREAT −5〜−11・MISS −20 前後です。CRITICAL 以外の PERFECT も少し減ります。曲選択に、その譜面の BREAK 1個ぶんが出ます）、リングの真ん中に出ます（途中で終了はしません）。どの譜面にも SSS+・SSS・SS・S の目安が付きます。プレイ中は、いま入っているいちばん上のランクの目安が真ん中に出ます（SSS+ の中は水色、S まではピンク、S をこえると赤）。目安は GREAT・GOOD・MISS が混ざる想定の数で、通常の通しプレイをするたびに、自分の結果（マイナスと達成率）に合わせて直っていきます。通常では達成率の記録もそのまま残ります。</li>
           <li>「今週の課題曲」は7曲で、毎週月曜に入れかわります。課題は曲ごとに「達成率 97% 以上」と「ライフ150でクリア」の2つです。</li>
           <li>「段位道場」は、段位認定（初段〜十段・ライフ900）と真段位（真初段〜真十段・真皆伝・裏皆伝）の22コースです。決まった4曲を続けて遊び、4曲で共通のライフ（GREAT −2・GOOD −3・MISS −5）を最後まで残せば合格。1曲クリアするごとにライフが少し回復します。段位認定は0になっても最後まで続き、真段位は十段に合格すると挑戦できます。合格したいちばん上の段位が、曲選択に出ます。</li>
+          <li>「オトモダチ対戦」は、ボットと達成率で勝負します（maimai のオトモダチ対戦の形）。格下・同格・格上が2人ずつ並び、相手が決めた曲を等速で1回プレイして、達成率が上なら勝ち。勝つと CLASS POINT（CP）が 格下 +10・同格 +20・格上 +30 たまり、CP がたまるとクラス（B5〜LEGEND）が上がります。A5 から上は CP がたまると昇格戦のボスが出て、ボスに勝つと昇格。S5 から上は負けると CP が減り、S4 から上は CP が −30 になるとクラスが1つ下がります。プレイ中は右上に相手のその時点の達成率と差が出ます。ボットの強さはレベル目安と同じものさしで、クラスが1つ上がるごとに 0.07 ずつ強くなります（B5 13.30 〜 LEGEND 15.05）。</li>
           <li>iPhoneで音が出ないときは、本体の消音スイッチを確認してください。</li>
         </ul>
         <div class="kb">
@@ -608,6 +647,20 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
     </div>
   </section>
 
+  <section id="vsOv" class="overlay center" hidden aria-label="オトモダチ対戦">
+    <div class="card dan vs">
+      <h2>オトモダチ対戦</h2>
+      <p class="lead">ボットを1人選んで、相手が決めた曲で達成率を競います。勝つと CLASS POINT（CP）がたまり、クラスが上がります。対戦が終わるたびに相手は入れかわります。1曲だけのやり直しはできません。</p>
+      <div class="vs-cls" id="vsNow"></div>
+      <p class="vs-sub" id="vsSub"></p>
+      <div class="dan-list" id="vsList"></div>
+      <div class="vs-tools">
+        <button type="button" class="ghost" id="vsReroll">相手を入れかえる</button>
+        <button type="button" class="ghost" id="vsClose">閉じる</button>
+      </div>
+    </div>
+  </section>
+
   <section id="calOv" class="overlay center" hidden aria-label="音のずれを合わせる">
     <div class="card narrow">
       <h2 class="ptitle">音のずれを合わせる</h2>
@@ -652,6 +705,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       <p class="best coach" id="resCoach" hidden></p>
       <div class="splitbox" id="resSplit" hidden></div>
       <div class="omkbox danres" id="danBox" hidden><h3 id="danHead" hidden></h3><p id="danMsg"></p><div class="btnrow"><button type="button" class="play" id="danGoBtn">次の曲へ</button><button type="button" class="ghost" id="danStopBtn">段位をやめる</button></div></div>
+      <div class="omkbox vsres" id="vsBox" hidden><h3 id="vsHead"></h3><p id="vsMsg"></p><div class="btnrow"><button type="button" class="play" id="vsNextBtn">次の対戦相手を選ぶ</button></div></div>
       <div class="omkbox" id="omkBox" hidden><p id="omkMsg"></p><div class="btnrow"><button type="button" class="play" id="omkGoBtn">次へ</button><button type="button" class="ghost" id="omkStopBtn">おまかせを終わる</button></div></div>
       <button type="button" class="play" id="coachBtn" hidden>苦手な所を自動で練習</button>
       <div class="btnrow">
@@ -3170,10 +3224,11 @@ async function startPlayInner() {
   const prac = settings.practice && !kataCur;   // 認識トレーニングは BPM で速さを決めるので、練習の再生速度は使わない
   run = newRun(ch.song, { auto: settings.auto, practice: prac });
   run.rate = prac ? clamp(+settings.prate || .75, .1, 1) : 1;
-  if (dan && !kataCur) run.life = { max: dan.max, cur: dan.life, failed: false, dan: true, cont: !!dan.c.cont };   // 段位道場：4曲で共通のライフを引きつぐ
+  if (vs && !kataCur) run.vs = { o: vs.o, g: vsGhost(run, vs.o) };   // オトモダチ対戦：ボットの判定（ゴースト）を作っておく。ライフ・達成率・マイナスはなし
+  else if (dan && !kataCur) run.life = { max: dan.max, cur: dan.life, failed: false, dan: true, cont: !!dan.c.cont };   // 段位道場：4曲で共通のライフを引きつぐ
   else if (lifeOn() && !prac && !kataCur && !settings.auto) { const n = lifeN(); run.life = { max: n, cur: n, failed: false }; }
   else if (bordOn() && !prac && !kataCur && !settings.auto) run.bord = { thr: bordN(), failed: false };
-  if (!run.life && !run.bord && minusOn() && !kataCur) run.minus = { cur: 0, raw: 0 };   // マイナス：0から始めて、ミスのぶんだけ減っていく（止まらない）
+  if (!run.life && !run.bord && !run.vs && minusOn() && !kataCur) run.minus = { cur: 0, raw: 0 };   // マイナス：0から始めて、ミスのぶんだけ減っていく（止まらない）
   if (kataCur) run.kata = { kind: kataCur.kind, bpm: kataCur.bpm, lvl: kataCur.lvl, bars: kataCur.bars };
   let lead = .6;
   if (!ch.synth) {
@@ -3218,11 +3273,12 @@ function setMode(m) {
   pauseOv.hidden = true;
   importOv.hidden = true;
   kataOv.hidden = true;
-  if (m === 'title') { kataSaveBpm(); kataCur = null; if (omk) omkEnd(); if (dan) danEnd(); omkInfo(); }
-  if (m !== 'title') danOv.hidden = true;
+  if (m === 'title') { kataSaveBpm(); kataCur = null; if (omk) omkEnd(); if (dan) danEnd(); if (vs) vsEnd(); omkInfo(); }
+  if (m !== 'title') { danOv.hidden = true; vsOv.hidden = true; }
   resultOv.hidden = m !== 'result';
   hudEl.hidden = m !== 'play';
   $('#hudLife').hidden = true;
+  $('#hudVs').hidden = !(m === 'play' && run && run.vs); hudVsTxt = '';
   hudAcc.parentNode.hidden = m === 'play' && !!(run && (run.life || run.minus));   // ライフ中は右上の達成率を出さない
   const prac = pracUI();
   pMenuBtn.hidden = !prac;
@@ -3244,7 +3300,7 @@ function pause(menu = true) {
   run.pausedAt = songAt(performance.now()); run.paused = true;
   try { AC.suspend(); } catch (e) {}
   ptrs.clear(); keys.clear(); sweeps.length = 0; centerKey = false;
-  $('#restartBtn').hidden = !!(r0Dan());   // 段位道場では1曲だけやり直せない（やめるときは「曲選択へ」）
+  $('#restartBtn').hidden = !!(r0Dan() || r0Vs());   // 段位道場では1曲だけやり直せない（やめるときは「曲選択へ」）
   if (menu) { pauseOv.hidden = false; $('#resumeBtn').focus({ preventScroll: true }); }
   updPracticeUI();
 }
@@ -3479,6 +3535,7 @@ function showResult(r) {
   prepShare(r, ch, acc, rk, b.hidden ? '' : b.textContent);
   $('#retryBtn').focus({ preventScroll: true });
   danAfter(r, acc);
+  vsAfter(r, acc);
 }
 /* ================= 結果のシェア（Web Share API） =================
    iPad では押した直後に共有シートを出さないと止められるので、画像はリザルトを出したときに先に作っておく */
@@ -4040,10 +4097,17 @@ function coachNext(r) {
   toast(msg); toastEl.style.whiteSpace = 'pre-line';
   setTimeout(() => { if (run === r && mode === 'play') startCoach(c); }, 2200);
 }
-let hudAccTxt = '', hudLifeTxt = '';
+let hudAccTxt = '', hudLifeTxt = '', hudVsTxt = '';
 function hud(now) {
   const r = run, t = fmtAcc(Math.max(0, achieve(r, true)));
   if (t !== hudAccTxt) { hudAcc.textContent = t; hudAccTxt = t; }
+  if (r.vs) {   // オトモダチ対戦：この時刻までの相手の達成率と、自分との差
+    const b = vsBotAt(r.vs.g, now), d = Math.floor(achieve(r, true) * 100 + 1e-6) - Math.floor(b * 100 + 1e-6), vt = fmtAcc(Math.max(0, b)) + '|' + d;
+    if (vt !== hudVsTxt) {
+      hudVsTxt = vt; $('#hudVsBot').textContent = fmtAcc(Math.max(0, b));
+      const di = $('#hudVsD'); di.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + (Math.abs(d) / 100).toFixed(2); di.className = d > 0 ? 'up' : d < 0 ? 'dn' : '';
+    }
+  }
   if (r.life) { const lt = String(r.life.cur); if (lt !== hudLifeTxt) { $('#hudLifeN').textContent = lt; hudLifeTxt = lt; $('#hudLife').classList.toggle('low', r.life.cur <= Math.max(5, r.life.max * .2)); } }
   if (r.practice) {
     const cur = clamp(now, 0, r.endT);
@@ -4575,6 +4639,7 @@ function danStart(cid) {
   if (c.shin && !danShinOpen()) { toast('真段位は、段位認定の十段に合格すると挑戦できます'); return; }
   if (danSongs(c).length < c.songs.length) { toast('このコースの曲が見つかりませんでした'); return; }
   if (omk) omkEnd();
+  if (vs) vsEnd();
   const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto, chart: settings.chart };
   clearTimeout(danTimer); danTimer = 0;
   dan = { c, i: 0, life: c.life, max: c.life, start: c.life, tracks: [], save, zero: -1 };
@@ -4674,6 +4739,227 @@ $('#danGoBtn').addEventListener('click', () => {
 });
 $('#danStopBtn').addEventListener('click', () => { setMode('title'); });
 
+/* ================= オトモダチ対戦（相手はボット） =================
+   maimai でらっくす の「オトモダチ対戦」の形。並んだ相手（ボット）から1人選び、相手が決めた曲で達成率を競う。
+   ・クラス：B5〜B1・A5〜A1・S5〜S1・SS5〜SS1・SSS5〜SSS1・LEGEND。勝つと CLASS POINT（CP）が増え、決まった CP でクラスが上がる。
+     上がるのに要る CP：B 40・A 60・S 80・SS と SSS 100。
+   ・相手は「格下・同格・格上」が2人ずつ。勝ったときの CP は 格下 +10・同格 +20・格上 +30。同じ達成率（小数4けた）なら引き分けで ±0。
+   ・A5 から上は、CP がたまると昇格戦のボス（1つ上のクラスより少し強い）が出て、ボスに勝つと昇格。ボスに負けても CP は減らない。
+   ・S5 から上は負けると CP が減る（格下に負け −20・同格 −10・格上 −5）。S5 は 0 より下にならない。
+     S4 から上は CP が −30 になるとクラスが1つ下がる（下がったクラスの CP は半分から）。
+   ・ボットの強さは「レベル目安」と同じものさし（その定数の曲で 99% が取れる定数）。クラスごとの同格の強さは
+     B5 の 13.30 から1クラスごとに +0.07（A5 13.65・S5 14.00・SS5 14.35・SSS5 14.70・LEGEND 15.05）。内蔵曲が 13.4 からなので、B5 もそれに合わせた。格下は1つ下、格上は1つ上のクラスの強さ。
+     ボットは自分の強さ −0.45 〜 +0.2 の内蔵曲を選ぶ。達成率は OMK_CURVE を逆に使って「曲の定数 − 強さ」から決め、その日の調子で少しゆれる。
+   ・ボットの判定（ゴースト）は、ノーツが混んでいる所ほど落としやすくして、決めた達成率になるまで GREAT・GOOD・MISS を作る。
+     プレイ中は、その時刻までのボットの達成率（101% から失った分を引いた値）と、自分との差を右上に出す。
+   ・対戦は等速の通しだけ（練習・ライフ・達成率・オートなし）。通常プレイの記録（自己ベストなど）にもなる。1曲だけのやり直しはなし。
+   ・相手の顔ぶれは、対戦が終わるたびに入れかわる（「相手を入れかえる」でもかわる）。 */
+const VS_CLASSES = ['B5', 'B4', 'B3', 'B2', 'B1', 'A5', 'A4', 'A3', 'A2', 'A1', 'S5', 'S4', 'S3', 'S2', 'S1', 'SS5', 'SS4', 'SS3', 'SS2', 'SS1', 'SSS5', 'SSS4', 'SSS3', 'SSS2', 'SSS1', 'LEGEND'];
+const VS_TOP = VS_CLASSES.length - 1, VS_KEY = 'waiwai:vs', VS_S5 = 10, VS_A5 = 5, VS_DOWN = -30;
+// [種類, 表示, 勝ったときの CP, 負けたときの CP（S5 から上）]
+const VS_TIERS = [['down', '格下', 10, -20], ['same', '同格', 20, -10], ['up', '格上', 30, -5], ['boss', '昇格戦', 0, 0]];
+const VS_NAMES = ['ソラ', 'ミナト', 'あかり', 'KAI', 'Rin', 'つばさ', 'HARU', 'みお', 'Leo', 'こはく', 'Nao', 'ひなた', 'REN', 'しずく', 'Yuki', 'あおい',
+  'TOMO', 'かえで', 'Sena', 'いぶき', 'Kiri', 'ほのか', 'JUN', 'るい', 'Mei', 'わかば', 'Shin', 'ちとせ', 'Aya', 'ゆずき', 'Riku', 'なぎ'];
+const vsSkill = k => 13.3 + .07 * k;
+const vsNeed = k => k < VS_A5 ? 40 : k < VS_S5 ? 60 : k < 15 ? 80 : 100;
+const vsBossOn = st => st.k >= VS_A5 && st.k < VS_TOP && st.cp >= vsNeed(st.k);
+const vsCp = v => v < 0 ? '−' + -v : String(v);
+const vsTier = id => VS_TIERS.find(t => t[0] === id) || VS_TIERS[1];
+const vsOv = $('#vsOv');
+let vs = null;
+const r0Vs = () => !!(vs && run && run.vs);
+function vsLoad() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(VS_KEY) || 'null'); } catch (e) {}
+  if (!v || typeof v !== 'object') v = {};
+  v.k = clamp(Math.floor(+v.k || 0), 0, VS_TOP); v.cp = Number.isFinite(+v.cp) ? +v.cp : 0;
+  for (const x of ['win', 'lose', 'draw', 'n', 'top']) v[x] = +v[x] || 0;
+  return v;
+}
+function vsSave(st) { try { localStorage.setItem(VS_KEY, JSON.stringify(st)); } catch (e) {} }
+function renderVsBtn() {
+  const st = vsLoad();
+  $('#vsNowTxt').textContent = `クラス ${VS_CLASSES[st.k]} · ` + (st.k >= VS_TOP ? `CP ${vsCp(st.cp)}` : vsBossOn(st) ? '昇格戦' : `CP ${vsCp(st.cp)}/${vsNeed(st.k)}`);
+}
+// OMK_CURVE を逆に使う：「曲の定数 − 強さ」から達成率
+function vsAccOf(off) {
+  const C = OMK_CURVE;
+  if (off <= C[0][1]) return C[0][0];
+  for (let i = 1; i < C.length; i++) {
+    const [a1, d1] = C[i - 1], [a2, d2] = C[i];
+    if (off <= d2) return a1 + (a2 - a1) * (off - d1) / (d2 - d1);
+  }
+  return C[C.length - 1][0];
+}
+const vsCharts = () => omkCharts().filter(c => BUNDLED.some(b => b.id === c.id));
+// 強さ S のボットが選ぶ曲（S −0.45 〜 S +0.2 から。足りなければ広げる）。
+// 強さより上の曲ばかりだと 92% のような達成率になり、勝負にならないので、上は少しだけにする
+function vsPickChart(S, rnd, used) {
+  const all = vsCharts().filter(c => !used.has(c.id));
+  let w = 0, cand = [];
+  while (w < 4) { cand = all.filter(c => c.lv - S >= -.45 - w && c.lv - S <= .2 + w); if (cand.length >= 4) break; w += .2; }
+  if (!cand.length) cand = all;
+  return cand.length ? cand[Math.floor(rnd() * cand.length)] : null;
+}
+function vsMakeList(st) {
+  const rnd = rng32(0x7a11 + st.n * 104729 + st.k * 131), used = new Set(), names = VS_NAMES.slice(), out = [];
+  for (let a = names.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); [names[a], names[b]] = [names[b], names[a]]; }
+  const add = (tier, S, name) => {
+    const c = vsPickChart(S, rnd, used); if (!c) return;
+    used.add(c.id);
+    out.push({ tier, name, skill: Math.round(S * 100) / 100, chart: c.id, lv: c.lv, seed: Math.floor(rnd() * 2147483647) });
+  };
+  if (vsBossOn(st)) add('boss', vsSkill(st.k + 1) + .04, `${VS_CLASSES[st.k + 1]}の番人`);
+  for (const [tier, dk] of [['down', -1], ['same', 0], ['up', 1]])
+    for (let i = 0; i < 2; i++) add(tier, vsSkill(st.k + dk) + (rnd() - .5) * .06, names.pop());
+  return out;
+}
+function vsList(st) {
+  const boss = vsBossOn(st);
+  if (!Array.isArray(st.list) || !st.list.length || st.lk !== st.k || !!st.lb !== boss || !st.list.every(o => BUNDLED.some(b => b.id === o.chart))) {
+    st.list = vsMakeList(st); st.lk = st.k; st.lb = boss; vsSave(st);
+  }
+  return st.list;
+}
+/* ボットの判定（ゴースト）を作る。r は newRun で作ったこのプレイのデータ。
+   決めた達成率になるまで、ノーツを1つずつ選んで1段ずつ落とす（CRITICAL PERFECT → … → MISS）。
+   混んでいる所（前後 0.4 秒のノーツ数）のノーツほど選ばれやすい。同じボットと同じ曲なら毎回同じ結果 */
+const VS_STN = [[0, 0], [1, 0], [2, 0], [3, 0]], VS_STB = [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0], [3, 0]];
+function vsGhost(r, o) {
+  const ns = r.notes, N = ns.length, max = 100 + (r.nBrk ? 1 : 0), rnd = rng32(o.seed ^ 0x51ed);
+  const cond = (rnd() + rnd() + rnd() - 1.5) * .08;   // その日の調子（強さが ±0.1 くらいゆれる）
+  const target = Math.min(vsAccOf((o.lv != null ? o.lv : o.skill) - o.skill - cond), max);
+  const tj = n => n.type === 'slide' ? (n.s1 != null ? n.s1 : n.t) : n.t + (n.dur || 0);
+  const order = ns.map((n, i) => i).sort((a, b) => tj(ns[a]) - tj(ns[b])), times = order.map(i => tj(ns[i]));
+  const cum = new Float64Array(N); let lo = 0, hi = 0, acc = 0;
+  for (let k = 0; k < N; k++) {
+    const t = times[k];
+    while (times[lo] < t - .4) lo++;
+    while (hi < N && times[hi] <= t + .4) hi++;
+    acc += hi - lo; cum[k] = acc;
+  }
+  const tw = r.totalW || 1;
+  const lossOf = (n, s) => {
+    const w = noteW(n), [j, q] = (n.brk ? VS_STB : VS_STN)[s];
+    return n.brk ? w * (1 - BRK_BASE[j][q]) / tw * 100 + (r.nBrk ? (1 - BRK_BONUS[j][q]) / r.nBrk : 0) : w * (1 - NRM_BASE[j]) / tw * 100;
+  };
+  const st = new Uint8Array(N), need = max - target;
+  let loss = 0, guard = N * 12 + 2000;
+  while (N && loss < need - 1e-9 && guard-- > 0) {
+    const x = rnd() * cum[N - 1];
+    let a = 0, b = N - 1;
+    while (a < b) { const m = (a + b) >> 1; if (cum[m] > x) b = m; else a = m + 1; }
+    const n = ns[order[a]], S = n.brk ? VS_STB : VS_STN;
+    if (st[a] >= S.length - 1) continue;
+    const l0 = lossOf(n, st[a]); st[a]++; loss += lossOf(n, st[a]) - l0;
+  }
+  const pre = new Float64Array(N), cnt = [0, 0, 0, 0]; let s = 0, cp = 0;
+  for (let k = 0; k < N; k++) {
+    const n = ns[order[k]], [j, q] = (n.brk ? VS_STB : VS_STN)[st[k]];
+    s += lossOf(n, st[k]); pre[k] = s; cnt[j]++; if (j === 0 && q === 0) cp++;
+  }
+  return { times, pre, max, acc: max - s, cnt, cp };
+}
+// 曲の時刻 t までのボットの達成率（101% から失った分を引いた値）
+function vsBotAt(g, t) {
+  let a = 0, b = g.times.length;
+  while (a < b) { const m = (a + b) >> 1; if (g.times[m] <= t) a = m + 1; else b = m; }
+  return g.max - (a ? g.pre[a - 1] : 0);
+}
+function openVs() {
+  const st = vsLoad(), list = vsList(st), k = st.k, need = vsNeed(k), lg = k >= VS_TOP;
+  $('#vsNow').innerHTML = `<b class="vs-badge${lg ? ' lg' : ''}">${VS_CLASSES[k]}</b>` +
+    (lg ? `<div class="vs-cp"><span>CLASS POINT <b>${vsCp(st.cp)}</b></span></div>`
+        : `<div class="vs-cp"><span>CLASS POINT <b>${vsCp(st.cp)}</b> / ${need}${vsBossOn(st) ? ' · 昇格戦に挑戦できます' : ''}</span><i><u style="width:${clamp(st.cp / need * 100, 0, 100)}%"></u></i></div>`);
+  $('#vsSub').textContent = `${st.win}勝 ${st.lose}敗${st.draw ? ` ${st.draw}分` : ''} · 最高クラス ${VS_CLASSES[Math.max(st.top, k)]} · あなたのレベル目安 ${omkFix(rateLoad().v)}`;
+  const row = (o, i) => {
+    const bd = BUNDLED.find(b => b.id === o.chart); if (!bd) return '';
+    const [, tn, win, lose] = vsTier(o.tier);
+    const gain = o.tier === 'boss' ? `勝てば ${VS_CLASSES[Math.min(k + 1, VS_TOP)]} に昇格` : `勝ち +${win}` + (k >= VS_S5 ? ` · 負け −${Math.abs(lose)}` : '');
+    return `<div class="dan-row vs-row t-${o.tier}${o.tier === 'boss' ? ' boss' : ''}">
+      <div class="dan-h"><span class="vs-tier">${tn}</span><b>${esc(o.name)}</b><small>BOT · 強さ ${o.skill.toFixed(2)}</small><span class="vs-gain">${gain}</span></div>
+      <p class="vs-song">${esc(bd.title)}<small>${esc(bd.label)} ${esc(danLvTxt(bd))}</small></p>
+      <button type="button" data-vs="${i}" aria-label="${esc(o.name)}と${esc(bd.title)}で対戦">対戦</button>
+    </div>`;
+  };
+  $('#vsList').innerHTML = list.map(row).join('') || '<p class="vs-sub">対戦に使える曲がありません</p>';
+  vsOv.hidden = false; vsOv.scrollTop = 0;
+}
+function vsStart(i) {
+  const st = vsLoad(), o = vsList(st)[i];
+  if (!o || !BUNDLED.some(b => b.id === o.chart)) { toast('この相手の曲が見つかりませんでした'); return; }
+  if (omk) omkEnd();
+  if (dan) danEnd();
+  const save = vs ? vs.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto, chart: settings.chart };
+  vs = { o, save };
+  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;   // 対戦は等速の通しだけ
+  vsOv.hidden = true;
+  initAudio();
+  vsGo();
+}
+async function vsGo() {
+  if (!vs) return;
+  kataCur = null;
+  settings.chart = vs.o.chart;
+  const ok = await startPlay();
+  if (!vs) return;
+  if (!ok) { toast('曲を始められませんでした'); setMode('title'); return; }
+  if (run && run.vs) {
+    hudDiff.textContent = `オトモダチ対戦 · ${vsTier(vs.o.tier)[1]} · ${playing.label} ${danLvTxt(playing)}`;
+    $('#hudVsName').textContent = `VS ${vs.o.name}`;
+  }
+}
+function vsEnd() {
+  if (!vs) return;
+  Object.assign(settings, vs.save); vs = null;
+  saveSettings();
+}
+// リザルトのあとに呼ぶ：勝ち負けを決めて、CP とクラスを動かす
+function vsAfter(r, acc) {
+  const box = $('#vsBox');
+  if (!vs || !r.vs) { box.hidden = true; return; }
+  const o = r.vs.o, g = r.vs.g, st = vsLoad(), k0 = st.k, cp0 = st.cp, need0 = vsNeed(k0);
+  const me = Math.floor(acc * 10000 + 1e-6), bt = Math.floor(g.acc * 10000 + 1e-6);
+  const res = me > bt ? 'win' : me < bt ? 'lose' : 'draw';
+  const [, tn, win, lose] = vsTier(o.tier);
+  let note = '';
+  if (o.tier === 'boss') {
+    if (res === 'win' && st.k < VS_TOP) { st.k++; st.cp = 0; note = `昇格！クラスが ${VS_CLASSES[st.k]} になりました`; }
+    else note = '昇格ならず（CP はそのまま。もう一度ボスに挑めます）';
+  } else if (res === 'win') {
+    if (st.k >= VS_TOP) st.cp += win;
+    else if (st.k >= VS_A5) { st.cp = Math.min(need0, st.cp + win); if (st.cp >= need0 && cp0 < need0) note = '昇格戦のボスが出ました！'; }
+    else { st.cp += win; if (st.cp >= need0) { st.k++; st.cp = 0; note = `昇格！クラスが ${VS_CLASSES[st.k]} になりました`; } }
+  } else if (res === 'lose' && st.k >= VS_S5) {
+    st.cp += lose;
+    if (st.k === VS_S5) st.cp = Math.max(0, st.cp);
+    else if (st.cp <= VS_DOWN && st.k < VS_TOP) { st.k--; st.cp = Math.floor(vsNeed(st.k) / 2); note = `降格… クラスが ${VS_CLASSES[st.k]} になりました`; }
+    else if (st.k >= VS_TOP) st.cp = Math.max(0, st.cp);
+  }
+  st[res]++; st.n++; st.top = Math.max(st.top, st.k);
+  st.list = null;   // 対戦が終わったら相手を入れかえる
+  vsSave(st);
+  const diff = (me - bt) / 10000, cpTxt = st.k !== k0 ? `CP ${vsCp(st.cp)}` : `CP ${vsCp(cp0)} → ${vsCp(st.cp)}${st.cp !== cp0 ? `（${st.cp > cp0 ? '+' : '−'}${Math.abs(st.cp - cp0)}）` : ''}`;
+  const head = $('#vsHead');
+  head.textContent = res === 'win' ? 'WIN' : res === 'lose' ? 'LOSE' : 'DRAW'; head.className = res;
+  $('#vsMsg').textContent =
+    `${tn} ${o.name}（強さ ${o.skill.toFixed(2)}）\n` +
+    `あなた ${fmtAcc(acc)}% ／ ${o.name} ${fmtAcc(g.acc)}%（${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff).toFixed(4)}%）\n` +
+    `${o.name}：CRITICAL ${g.cp} · PERFECT ${g.cnt[0] - g.cp} · GREAT ${g.cnt[1]} · GOOD ${g.cnt[2]} · MISS ${g.cnt[3]}\n` +
+    `クラス ${VS_CLASSES[st.k]} · ${cpTxt}${st.k < VS_TOP && !vsBossOn(st) ? ` / ${vsNeed(st.k)}` : ''}` + (note ? `\n${note}` : '');
+  box.hidden = false;
+  $('#retryBtn').hidden = true;   // 1曲だけのやり直しはなし（次の相手を選ぶ）
+  vsEnd();                        // 対戦はここで終わり。このあとの「特訓」などはふつうのプレイとして動く
+  renderVsBtn();
+  $('#vsNextBtn').focus({ preventScroll: true });
+}
+$('#vsOpenBtn').addEventListener('click', openVs);
+$('#vsClose').addEventListener('click', () => { vsOv.hidden = true; $('#vsOpenBtn').focus({ preventScroll: true }); });
+$('#vsReroll').addEventListener('click', () => { const st = vsLoad(); st.n++; st.list = null; vsSave(st); openVs(); });
+$('#vsList').addEventListener('click', e => { const b = e.target.closest('[data-vs]'); if (b) vsStart(+b.dataset.vs); });
+vsOv.addEventListener('click', e => { if (e.target === vsOv) vsOv.hidden = true; });
+$('#vsNextBtn').addEventListener('click', () => { setMode('title'); openVs(); });
+
 function outs() {
   spdOut.textContent = `${(+settings.nspd).toFixed(2).replace(/0$/, '')}（${approachOf(settings.nspd).toFixed(2)}秒）`;
   const o = +settings.ofs; ofsOut.textContent = (o > 0 ? '+' : o < 0 ? '−' : '±') + Math.abs(o) + ' ms';
@@ -4702,7 +4988,7 @@ function syncForm() {
   $('#prate').value = settings.prate;
   updSweepBtn();
   updSplitField();
-  renderWeekly(); renderDanBtn();
+  renderWeekly(); renderDanBtn(); renderVsBtn();
   outs(); bestLine();
 }
 document.querySelectorAll('input[name=pmode]').forEach(el => el.addEventListener('change', () => {
@@ -4797,7 +5083,7 @@ $('#hands').addEventListener('change', () => { settings.hands = $('#hands').chec
 $('#setup').addEventListener('submit', e => { e.preventDefault(); startFromTitle(); });
 onTap($('#pauseBtn'), () => pause());
 onTap($('#resumeBtn'), () => resume());
-onTap($('#restartBtn'), () => { if (r0Dan()) return; if (run && run.drill) startDrill(run.drill); else startPlay(); });
+onTap($('#restartBtn'), () => { if (r0Dan() || r0Vs()) return; if (run && run.drill) startDrill(run.drill); else startPlay(); });
 onTap($('#quitBtn'), () => setMode('title'));
 $('#retryBtn').addEventListener('click', () => { if (run && run.drill) startDrill(run.drill); else startPlay(); });
 $('#sweepBtn').addEventListener('click', () => {
