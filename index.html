@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v181</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v182</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -575,7 +575,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <li>「数え方」は、通常・練習・4分割で「達成率」か「マイナス」を選べます。マイナスは0が最高で、GREAT で −2、GOOD で −3、MISS で −5 ずつ減っていき（BREAK だけは達成率の減り方に合わせて重く数えます。BREAK が少ない譜面ほど1個が重く、ふつうの譜面で GREAT −5〜−11・MISS −20 前後です。CRITICAL 以外の PERFECT も少し減ります。曲選択に、その譜面の BREAK 1個ぶんが出ます）、リングの真ん中に出ます（途中で終了はしません）。どの譜面にも SSS+・SSS・SS・S の目安が付きます。プレイ中は、いま入っているいちばん上のランクの目安が真ん中に出ます（SSS+ の中は水色、S まではピンク、S をこえると赤）。目安は GREAT・GOOD・MISS が混ざる想定の数で、通常の通しプレイをするたびに、自分の結果（マイナスと達成率）に合わせて直っていきます。通常では達成率の記録もそのまま残ります。</li>
           <li>「今週の課題曲」は7曲で、毎週月曜に入れかわります。課題は曲ごとに「達成率 97% 以上」と「ライフ150でクリア」の2つです。</li>
           <li>「段位道場」は、段位認定（初段〜十段・ライフ900）と真段位（真初段〜真十段・真皆伝・裏皆伝）の22コースです。決まった4曲を続けて遊び、4曲で共通のライフ（GREAT −2・GOOD −3・MISS −5）を最後まで残せば合格。1曲クリアするごとにライフが少し回復します。段位認定は0になっても最後まで続き、真段位は十段に合格すると挑戦できます。合格したいちばん上の段位が、曲選択に出ます。</li>
-          <li>「オトモダチ対戦」は、ボットと達成率で勝負します（maimai のオトモダチ対戦の形）。格下・同格・格上が2人ずつ並び、相手が決めた曲を等速で1回プレイして、達成率が上なら勝ち。勝つと CLASS POINT（CP）が 格下 +10・同格 +20・格上 +30 たまり、CP がたまるとクラス（B5〜LEGEND）が上がります。A5 から上は CP がたまると昇格戦のボスが出て、ボスに勝つと昇格。S5 から上は負けると CP が減り、S4 から上は CP が −30 になるとクラスが1つ下がります。プレイ中はリングの真ん中に、相手との差だけが出ます（勝っていれば水色の＋、負けていれば赤の−）。ボットの強さはレベル目安と同じものさしで、同格はいつもあなたのレベル目安より 0.10 強く、格下は少し弱く、格上はもっと強くなります。高いクラスでは、クラスの強さ（1クラスごとに +0.07、LEGEND 15.05）がそれより上なら、そちらが使われます。</li>
+          <li>「オトモダチ対戦」は、ボットと達成率で勝負します（maimai のオトモダチ対戦の形）。格下・同格・格上が2人ずつ並び、相手が決めた曲を等速で1回プレイして、達成率が上なら勝ち。勝つと CLASS POINT（CP）が 格下 +10・同格 +20・格上 +30 たまり、CP がたまるとクラス（B5〜LEGEND）が上がります。A5 から上は CP がたまると昇格戦のボスが出て、ボスに勝つと昇格。S5 から上は負けると CP が減り、S4 から上は CP が −30 になるとクラスが1つ下がります。プレイ中はリングの真ん中に、相手との差だけが出ます（勝っていれば水色の＋、負けていれば赤の−）。ボットは、あなたの通しプレイ（通常・オトモダチ対戦）の記録から、どこでどう外すかをまねます。何度も外す所は、ボットもそこで外しやすくなります。相手の強さは出さず、その日の調子で結果が大きくゆれるので、レベル目安だけでは結果を読めません。ボットの強さはレベル目安と同じものさしで、同格はいつもあなたのレベル目安より 0.10 強く、格下は少し弱く、格上はもっと強くなります。高いクラスでは、クラスの強さ（1クラスごとに +0.07、LEGEND 15.05）がそれより上なら、そちらが使われます。</li>
           <li>iPhoneで音が出ないときは、本体の消音スイッチを確認してください。</li>
         </ul>
         <div class="kb">
@@ -3525,6 +3525,7 @@ function showResult(r) {
     if (!r.drill && !r.coach && !r.demo) {
       const up = splitFromFull(r, ch.id);
       if (up.length) msg += `\n4分割の自己ベスト更新：${up.map(u => `区間${u.k + 1} ${fmtAcc(u.acc)}%`).join('・')}`;
+      if (r.rate == null || Math.abs(r.rate - 1) < 1e-6) vsLearn(r, ch.id);   // オトモダチ対戦のボットが、あなたのミスのしかたをまねるために覚える
     }
   }
   $('#resBest').textContent = msg;
@@ -4840,62 +4841,122 @@ function vsList(st) {
   return st.list;
 }
 /* ボットの判定（ゴースト）を作る。r は newRun で作ったこのプレイのデータ。同じボットと同じ曲なら毎回同じ結果。
-   v181：前は「混んでいる所」だけで落とすノーツを選んでいたので、かんたんな所でミスしたり、むずかしい所を完璧に通したり、
-   BREAK がいつも満点だったりして不自然だった。いまは人がミスする所に寄せる：
-   ・ノーツごとの難しさ w ＝ 区間の重さ（2小節ずつの重さを、曲の中央値で割って3乗。かんたんな所は 0.1 くらい、むずかしい所は 3〜5）
-     × ノーツの種類（スライド 1.5・回転/流し 1.3・ホールド 1.15・タッチ 0.7・同時押し +0.3）× 速さ（前のノーツとの間が短いほど重い）
-   ・プレイの「苦しさ」x を1つ決めて、ノーツが PERFECT 以外になる確率を 1 − exp(−x·w) にする。外れたときは、
-     難しいノーツほど GOOD・MISS になりやすい（かんたんなノーツはほぼ GREAT どまり）。
-   ・BREAK は CRITICAL（2600）を外しやすくする（ふつうのノーツの4倍）。外れても多くは 2550・2500 で、GREAT 以下はまれ。
-   ・決めた達成率になるように、x を二分探索で決める。 */
-function vsGhost(r, o) {
-  const ns = r.notes, N = ns.length, max = 100 + (r.nBrk ? 1 : 0), rnd = rng32(o.seed ^ 0x51ed);
-  const cond = (rnd() + rnd() + rnd() - 1.5) * .08;   // その日の調子（強さが ±0.1 くらいゆれる）
-  const target = Math.min(vsAccOf((o.lv != null ? o.lv : o.skill) - o.skill - cond), max);
+   v182：あなたのミスのしかたをまねる。
+   ・通しプレイ（通常・オトモダチ対戦。練習・4分割・オートなどは入れない）が終わるたびに、ノーツごとの結果を覚える（vsLearn）。
+     1) くせ：ノーツの種類（タップ・スライド・回転/流し・タッチ・ホールド）、BREAK か、同時押しか、区間の重さ、速さ ごとに
+        「下の目安よりどれだけ多く／少なく PERFECT を外したか」の比。外したときに GREAT・GOOD・MISS のどれが多いか。
+        BREAK は 2550・2500・GREAT・GOOD・MISS のどれになりやすいか。
+     2) 譜面ごと：その譜面のノーツ1つずつで、何回 PERFECT を外したか。あなたが何度も外す所は、ボットもそこで外しやすい。
+   ・目安（まだ記録がないときの土台）：区間の重さ（2小節ずつの重さを曲の中央値で割って3乗）× ノーツの種類 × 速さ。BREAK は4倍。
+   ・プレイの「苦しさ」x を1つ決め、ノーツが PERFECT 以外になる確率を 1 − exp(−x·p) にする（p はそのノーツの外しやすさ）。
+     x を二分探索して、決めた達成率になるようにする。外れたときの GREAT・GOOD・MISS は、あなたの割合を土台に、外しやすいノーツほど重くする。
+   ・v182：レベル目安から結果を読めないように、その日の調子のゆれを大きくし（ふだん ±0.15、ときどき大きく好調・不調）、相手の強さは出さない。 */
+const VS_PROF_KEY = 'waiwai:vsprof', vsMissKey = id => 'waiwai:vsmiss:' + id;
+function vsProfLoad() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(VS_PROF_KEY) || 'null'); } catch (e) {}
+  if (!p || typeof p !== 'object') p = {};
+  p.f = p.f || {}; p.sev = p.sev || {}; p.brk = Array.isArray(p.brk) ? p.brk : [0, 0, 0, 0, 0, 0]; p.plays = +p.plays || 0;
+  return p;
+}
+const VS_KINDS = ['tap', 'slide', 'rot', 'touch', 'hold'];
+// ノーツごとの特徴と、目安の外しやすさ（rh）。order は判定の時刻の順
+function vsFeat(r) {
+  const ns = r.notes, N = ns.length;
   const tj = n => n.type === 'slide' ? (n.s1 != null ? n.s1 : n.t) : n.t + (n.dur || 0);
-  const order = ns.map((n, i) => i).sort((a, b) => tj(ns[a]) - tj(ns[b])), times = order.map(i => tj(ns[i]));
-  // 区間の重さ（hardBlocks と同じ数え方）
+  const order = ns.map((n, i) => i).sort((a, b) => tj(ns[a]) - tj(ns[b]) || a - b), times = order.map(i => tj(ns[i]));
   const bw = Math.max((r.beat || .5) * 8, 1.6), t0 = N ? Math.min(...ns.map(n => n.t)) : 0, load = [];
-  const kind = n => n.type === 'slide' ? 1.5 : isTouch(n) ? .7 : (n.rot || n.sw) ? 1.3 : (n.type === 'hold' || n.type === 'thold') ? 1.15 : 1;
-  for (const n of ns) { const k = Math.floor((n.t - t0) / bw); load[k] = (load[k] || 0) + kind(n); }
+  const kindOf = n => n.type === 'slide' ? 'slide' : isTouch(n) ? 'touch' : (n.rot || n.sw) ? 'rot' : (n.type === 'hold' || n.type === 'thold') ? 'hold' : 'tap';
+  const KW = { slide: 1.5, touch: .7, rot: 1.3, hold: 1.15, tap: 1 };
+  for (const n of ns) { const k = Math.floor((n.t - t0) / bw); load[k] = (load[k] || 0) + KW[kindOf(n)]; }
   const byT = ns.slice().sort((a, b) => a.t - b.t), chord = new Set(), prevDt = new Map();
   for (let i = 1; i < byT.length; i++) {
     const a = byT[i - 1], b = byT[i];
     if (Math.abs(b.t - a.t) < .006) { chord.add(a); chord.add(b); const k = Math.floor((b.t - t0) / bw); load[k] = (load[k] || 0) + .4; }
   }
   let last = -1e9;
-  for (let i = 0; i < byT.length; i++) {
-    const n = byT[i];
-    if (i && Math.abs(n.t - byT[i - 1].t) >= .006) last = byT[i - 1].t;
-    prevDt.set(n, n.t - last);
-  }
+  for (let i = 0; i < byT.length; i++) { const n = byT[i]; if (i && Math.abs(n.t - byT[i - 1].t) >= .006) last = byT[i - 1].t; prevDt.set(n, n.t - last); }
   const ls = load.filter(v => v > 0).sort((a, b) => a - b), med = ls[ls.length >> 1] || 1;
-  const w = new Float64Array(N), u = new Float64Array(N), v = new Float64Array(N);
+  const rh = new Float64Array(N), keys = [], kinds = [];
   for (let k = 0; k < N; k++) {
-    const n = ns[order[k]], bl = clamp(Math.pow((load[Math.floor((n.t - t0) / bw)] || med) / med, 3), .08, 6);
-    const sp = clamp(Math.pow(.25 / Math.max(.04, prevDt.get(n)), .6), .6, 2.2);
-    w[k] = bl * (kind(n) + (chord.has(n) ? .3 : 0)) * sp;
+    const n = ns[order[k]], kd = kindOf(n), dt = prevDt.get(n);
+    const bl = clamp(Math.pow((load[Math.floor((n.t - t0) / bw)] || med) / med, 3), .08, 6);
+    const sp = clamp(Math.pow(.25 / Math.max(.04, dt), .6), .6, 2.2), ch = chord.has(n);
+    rh[k] = clamp(.03 * bl * (KW[kd] + (ch ? .3 : 0)) * sp * (n.brk ? 4 : 1), .002, .9);
+    kinds.push(kd);
+    keys.push(['k:' + kd, 'h:' + (bl < .4 ? 0 : bl < 1 ? 1 : bl < 2.5 ? 2 : 3), 's:' + (dt > .25 ? 0 : dt > .12 ? 1 : 2), 'c:' + (ch ? 1 : 0), 'b:' + (n.brk ? 1 : 0)]);
+  }
+  return { ns, N, order, times, rh, keys, kinds };
+}
+const vsBad = n => n.brk ? !(n.jr === 0 && n.jq === 0) : n.jr > 0;
+// 通しプレイの結果を覚える（showResult から。記録が残る通しプレイだけ）
+function vsLearn(r, chId) {
+  try {
+    const F = vsFeat(r), { ns, N, order, rh } = F;
+    if (!N) return;
+    let judged = 0, bad = 0, sum = 0;
+    for (let k = 0; k < N; k++) { const n = ns[order[k]]; if (n.jr == null) continue; judged++; sum += rh[k]; if (vsBad(n)) bad++; }
+    if (judged < N * .9) return;   // 途中までのプレイは入れない
+    const scale = sum ? bad / sum : 0, p = vsProfLoad();
+    const mc = (() => { try { return JSON.parse(localStorage.getItem(vsMissKey(chId)) || 'null'); } catch (e) { return null; } })();
+    const cm = mc && mc.n === N && typeof mc.b === 'string' && mc.b.length === N ? mc : { n: N, m: 0, s: 0, b: '0'.repeat(N) };
+    const cb = cm.b.split('');
+    for (let k = 0; k < N; k++) {
+      const n = ns[order[k]]; if (n.jr == null) continue;
+      const b = vsBad(n) ? 1 : 0;
+      for (const key of F.keys[k]) { const a = p.f[key] || (p.f[key] = [0, 0]); a[0] += b; a[1] += rh[k] * scale; }
+      if (n.brk) { p.brk[0]++; if (b) p.brk[n.jr === 0 ? n.jq : n.jr + 2]++; }
+      else if (b) { const s = p.sev[F.kinds[k]] || (p.sev[F.kinds[k]] = [0, 0, 0]); s[n.jr - 1]++; }
+      if (b) cb[k] = Math.min(35, parseInt(cb[k], 36) + 1).toString(36);
+    }
+    p.plays++;
+    cm.m++; cm.s += scale; cm.b = cb.join('');
+    localStorage.setItem(VS_PROF_KEY, JSON.stringify(p));
+    localStorage.setItem(vsMissKey(chId), JSON.stringify(cm));
+  } catch (e) {}
+}
+function vsGhost(r, o) {
+  const max = 100 + (r.nBrk ? 1 : 0), rnd = rng32(o.seed ^ 0x51ed);
+  // その日の調子：ふだんは強さが ±0.15 くらいゆれ、ときどき（2割）大きく好調・不調になる
+  const gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.22;
+  let cond = gauss() * .13;
+  if (rnd() < .2) cond += (rnd() < .5 ? -1 : 1) * (.2 + rnd() * .25);
+  const target = Math.min(vsAccOf((o.lv != null ? o.lv : o.skill) - o.skill - cond), max);
+  const F = vsFeat(r), { ns, N, order, times } = F, prof = vsProfLoad();
+  // あなたのくせ（目安より多く外す所は重く、少ない所は軽く）
+  const fr = key => { const a = prof.f[key]; return a ? Math.pow((a[0] + 6) / (a[1] + 6), .7) : 1; };
+  const mc = (() => { try { return JSON.parse(localStorage.getItem(vsMissKey(o.chart)) || 'null'); } catch (e) { return null; } })();
+  const useC = mc && mc.n === N && mc.m > 0 && typeof mc.b === 'string' && mc.b.length === N, cs = useC ? mc.s / mc.m : 0;
+  const pr = new Float64Array(N), u = new Float64Array(N), v = new Float64Array(N);
+  for (let k = 0; k < N; k++) {
+    let p = F.rh[k];
+    for (const key of F.keys[k]) p *= fr(key);
+    // この譜面の記録があれば、ノーツごとに「あなたが外した回数 ÷ プレイ回数」に寄せる（記録が少ないうちは目安と半々くらい）
+    if (useC && cs > 1e-6) { const b = parseInt(mc.b[k], 36) || 0; p = (b + 2 * p * cs) / (mc.m + 2) / cs; }
+    pr[k] = clamp(p, .0005, 3);
     u[k] = rnd(); v[k] = rnd();
   }
+  // 外れたときの割合（あなたの記録を土台に。記録が少ないうちは目安の割合に寄せる）
+  const share = (arr, prior, wgt) => { const t = arr.reduce((a, b) => a + b, 0), out = prior.map((x, i) => (arr[i] + x * wgt) / (t + wgt)); return out; };
+  const sevK = {}; for (const kd of VS_KINDS) sevK[kd] = share(prof.sev[kd] || [0, 0, 0], [.75, .17, .08], 8);
+  const sevB = share(prof.brk.slice(1), [.5, .3, .12, .05, .03], 10);
   const tw = r.totalW || 1;
   const lossOf = (n, j, q) => n.brk ? noteW(n) * (1 - BRK_BASE[j][q]) / tw * 100 + (r.nBrk ? (1 - BRK_BONUS[j][q]) / r.nBrk : 0) : noteW(n) * (1 - NRM_BASE[j]) / tw * 100;
-  // 苦しさ x のときの、k 番目のノーツの判定 [j, q]
   const judgeAt = (k, x) => {
-    const n = ns[order[k]], s = clamp(x * w[k], 0, 4);
+    const n = ns[order[k]], q = x * pr[k];
+    if (u[k] >= 1 - Math.exp(-q)) return [0, 0];
+    const hv = clamp(.6 + 1.2 * q, .6, 2.5), y = v[k];   // 外しやすいノーツほど重い判定に寄せる
     if (n.brk) {
-      if (u[k] >= 1 - Math.exp(-x * w[k] * 4)) return [0, 0];
-      const pm = Math.min(.12, .005 + .02 * s), pg = Math.min(.18, .01 + .03 * s), pgr = Math.min(.35, .06 + .07 * s), p50 = .35;
-      const y = v[k];
-      return y < pm ? [3, 0] : y < pm + pg ? [2, 0] : y < pm + pg + pgr ? [1, 0] : y < pm + pg + pgr + p50 ? [0, 2] : [0, 1];
+      const [b50, b00, gr, gd, ms] = sevB, pm = Math.min(.4, ms * hv), pg = Math.min(.4, gd * hv), pgr = Math.min(.5, gr * hv), p50 = b50 / (b50 + b00) * (1 - pm - pg - pgr);
+      return y < pm ? [3, 0] : y < pm + pg ? [2, 0] : y < pm + pg + pgr ? [1, 0] : y < pm + pg + pgr + p50 ? [0, 1] : [0, 2];
     }
-    if (u[k] >= 1 - Math.exp(-x * w[k])) return [0, 0];
-    const pm = Math.min(.45, .01 + .1 * s * s), pg = Math.min(.3, .04 + .1 * s), y = v[k];
+    const [, gd, ms] = sevK[F.kinds[k]], pm = Math.min(.6, ms * hv), pg = Math.min(.4, gd * hv);
     return y < pm ? [3, 0] : y < pm + pg ? [2, 0] : [1, 0];
   };
   const lossAt = x => { let l = 0; for (let k = 0; k < N; k++) { const [j, q] = judgeAt(k, x); l += lossOf(ns[order[k]], j, q); } return l; };
   const need = max - target;
   let lo = 0, hi = 1;
-  while (hi < 1e4 && lossAt(hi) < need) hi *= 2;
+  while (hi < 1e5 && lossAt(hi) < need) hi *= 2;
   for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (lossAt(m) < need) lo = m; else hi = m; }
   const x = need <= 1e-9 ? 0 : hi;
   const pre = new Float64Array(N), cnt = [0, 0, 0, 0];
@@ -4905,7 +4966,7 @@ function vsGhost(r, o) {
     s += lossOf(n, j, q); pre[k] = s; cnt[j]++; if (j === 0 && q === 0) cp++;
     if (n.brk && j === 0 && q > 0) b50++;
   }
-  return { times, pre, max, acc: max - s, cnt, cp, b50 };
+  return { times, pre, max, acc: max - s, cnt, cp, b50, learned: prof.plays, chartPlays: useC ? mc.m : 0 };
 }
 // 曲の時刻 t までのボットの達成率（101% から失った分を引いた値）
 function vsBotAt(g, t) {
@@ -4924,7 +4985,7 @@ function openVs() {
     const [, tn, win, lose] = vsTier(o.tier);
     const gain = o.tier === 'boss' ? `勝てば ${VS_CLASSES[Math.min(k + 1, VS_TOP)]} に昇格` : `勝ち +${win}` + (k >= VS_S5 ? ` · 負け −${Math.abs(lose)}` : '');
     return `<div class="dan-row vs-row t-${o.tier}${o.tier === 'boss' ? ' boss' : ''}">
-      <div class="dan-h"><span class="vs-tier">${tn}</span><b>${esc(o.name)}</b><small>BOT · 強さ ${o.skill.toFixed(2)}</small><span class="vs-gain">${gain}</span></div>
+      <div class="dan-h"><span class="vs-tier">${tn}</span><b>${esc(o.name)}</b><small>BOT</small><span class="vs-gain">${gain}</span></div>
       <p class="vs-song">${esc(bd.title)}<small>${esc(bd.label)} ${esc(danLvTxt(bd))}</small></p>
       <button type="button" data-vs="${i}" aria-label="${esc(o.name)}と${esc(bd.title)}で対戦">対戦</button>
     </div>`;
@@ -4990,9 +5051,10 @@ function vsAfter(r, acc) {
   const head = $('#vsHead');
   head.textContent = res === 'win' ? 'WIN' : res === 'lose' ? 'LOSE' : 'DRAW'; head.className = res;
   $('#vsMsg').textContent =
-    `${tn} ${o.name}（強さ ${o.skill.toFixed(2)}）\n` +
+    `${tn} ${o.name}\n` +
     `あなた ${fmtAcc(acc)}% ／ ${o.name} ${fmtAcc(g.acc)}%（${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff).toFixed(4)}%）\n` +
     `${o.name}：CRITICAL ${g.cp} · PERFECT ${g.cnt[0] - g.cp} · GREAT ${g.cnt[1]} · GOOD ${g.cnt[2]} · MISS ${g.cnt[3]}\n` +
+    (g.learned ? `ミスのしかたは、あなたの通しプレイ ${g.learned} 回分${g.chartPlays ? `（この譜面 ${g.chartPlays} 回）` : ''}をまねています\n` : 'まだあなたのプレイの記録がないので、ミスのしかたは目安で決めています\n') +
     `クラス ${VS_CLASSES[st.k]} · ${cpTxt}${st.k < VS_TOP && !vsBossOn(st) ? ` / ${vsNeed(st.k)}` : ''}` + (note ? `\n${note}` : '');
   box.hidden = false;
   $('#retryBtn').hidden = true;   // 1曲だけのやり直しはなし（次の相手を選ぶ）
