@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v182</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v183</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -3170,7 +3170,8 @@ function draw(now, pf) {
     const ph = 1 - (n.t - now) / A;
     if (ph < -.25) continue;
     let r, s = 1;
-    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else r = R0 + (R - R0) * ph;
+    // v183：判定の時刻を過ぎたノーツは、リングの外へ飛んでいかないようリングの上で止めて消す（縦画面だと画面の外まで動いていた）
+    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else r = R0 + (R - R0) * Math.min(ph, 1);
     const al = now > n.t ? Math.max(0, 1 - (now - n.t) / W_D) : 1;
     const a = laneAng(n.lane), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
     if (n.star) drawStar(x, y, NS * 1.2 * s, n.brk ? brkC(n) : n.each ? C.each : C.slide, al, reduceMotion ? 0 : pf / 400, n.ex);
