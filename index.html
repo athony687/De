@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v183</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v184</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -3024,6 +3024,7 @@ function drawCenter(now, pf) {
       { const gs = mn ? rankGuidesN(r.units) : null, gn = gs ? guideNow(gs, mn.cur) : null;
         if (!r.vs) g.fillText(gn ? `${gn[0]} 目安 ${minusTxt(gn[1])}` : gs ? 'S 目安をこえた' : lf ? 'LIFE' : 'ACHIEVEMENT', 0, lf ? R * .125 : R * .1); }
     }
+    g.restore();   // v184：v180 でこの restore が消えていて、通常プレイのノーツが右下へずれて描かれていた
   }
 }
 function drawTexts(pf) {
