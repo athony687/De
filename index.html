@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v184</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v185</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -565,7 +565,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           </li>
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
-          <li>判定幅は PERFECT ±65ms（中心の ±22ms は CRITICAL PERFECT）・GREAT ±120ms・GOOD ±200ms。スライドは矢印に沿ってなぞってください（リングのすぐ外側をなぞってもOK）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは maimai と同じで、0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.15秒まで CRITICAL PERFECT・0.20秒まで PERFECT・0.25秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
+          <li>判定幅は PERFECT ±65ms（中心の ±22ms は CRITICAL PERFECT）・GREAT ±120ms・GOOD ±200ms。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは maimai と同じで、0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.15秒まで CRITICAL PERFECT・0.20秒まで PERFECT・0.25秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
           <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
@@ -780,13 +780,12 @@ const JUDGE_PRESETS = {
   easy:   { tap: [.11, .18, .26],  touch: TOUCH_W, slide: [.46, .68, .82] },
 };
 let W_P = .07, W_G = .125, W_D = .18, T_P = TOUCH_W[0], T_G = TOUCH_W[1], T_D = TOUCH_W[2], SL_P = .3, SL_G = .5, SL_M = .6;
-// スライドの経路からどれだけ離れていてもなぞった扱いにするか（リング半径=1）
-const SLIDE_TOL = { normal: .30, wide: .34, easy: .38 };
-let SL_TOL = .44;
+// スライドのセンサーを、判定「やさしい」のときだけ少し大きくする（リング半径=1）
+let SL_PAD = 0;
 function applyJudge(name) {
   const p = JUDGE_PRESETS[name] || JUDGE_PRESETS.wide;
   [W_P, W_G, W_D] = p.tap; [T_P, T_G, T_D] = p.touch; [SL_P, SL_G, SL_M] = p.slide;
-  SL_TOL = SLIDE_TOL[name] || SLIDE_TOL.wide;
+  SL_PAD = name === 'easy' ? .05 : 0;
   try { if (run) for (const n of run.notes) n.slw = null; } catch (e) {}
 }
 const TR = .56;                                   // タッチの当たり判定半径（リング=1）
@@ -977,30 +976,10 @@ function makeSlide(lane, segs, t, s0, s1, brk) {
   if (pts.length < 2) pts.push([pts[0][0] * .98, pts[0][1] * .98]);
   const n = { type: 'slide', lane, t, s0, s1, brk: !!brk, pts, cum: cumOf(pts) };
   n.len = n.cum[n.cum.length - 1];
-  // 経路上の点を細かく並べておく（なぞった距離の判定に使う）
-  n.ss = .03; n.K = Math.ceil(n.len / n.ss);
-  n.samp = new Float32Array((n.K + 1) * 2);
-  for (let i = 0; i <= n.K; i++) { const [x, y] = pathAt(n, Math.min(1, i * n.ss / n.len)); n.samp[i * 2] = x; n.samp[i * 2 + 1] = y; }
   n.chev = chevrons(n, L => L);
   n.end = pts[pts.length - 1];
-  n.cor = cornersOf(pts, n.cum);
+  n.q = slideQueue(n, segs);   // 順番に触るセンサーの列
   return n;
-}
-
-// 直線スライドの曲がり角（30°以上曲がる所）。人は角の手前で曲がり始めてショートカットするので、
-// 角の前後 ext までは、なぞらずに飛ばして次の辺へ進んでよいことにする（経路からの距離の許容 SL_TOL は同じ）。
-// 鋭い角ほど、同じように曲がっても角から離れるので、ext を長くする
-function cornersOf(pts, cum) {
-  const out = [];
-  for (let i = 1; i < pts.length - 1; i++) {
-    const ax = pts[i - 1][0] - pts[i][0], ay = pts[i - 1][1] - pts[i][1], bx = pts[i + 1][0] - pts[i][0], by = pts[i + 1][1] - pts[i][1];
-    const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by); if (la < 1e-6 || lb < 1e-6) continue;
-    const th = Math.acos(clamp((ax * bx + ay * by) / (la * lb), -1, 1));   // 角の内側の角度（180° = まっすぐ）
-    if (th > Math.PI * 5 / 6) continue;
-    const ext = th < .45 ? .5 : clamp(.35 / Math.tan(th / 2), .6, .9);   // 折り返し（ほぼ180°もどる）は飛ばしすぎないよう短め
-    out.push({ L: cum[i], ext: Math.min(ext, la * .8, lb * .8) });
-  }
-  return out;
 }
 
 /* ================= simai parser ================= */
@@ -2321,47 +2300,69 @@ function readInput() {
   trail.length = 0;
   return { h, P, S };
 }
-// スライド：経路に沿ってどこまでなぞれたか（許容幅 SL_TOL、先読み SL_LOOK）
-// なぞりを受け付け始めるのは ☆の時刻の 0.1 秒前から（maimai と同じ 6 フレーム前）。早くから受け付けると、
-// 前のスライドをなぞっている指が通っただけで、まだ☆が来ていないスライドが FAST GOOD で取れてしまう
+/* スライドの判定（v185 から maimai でらっくす と同じ、センサーを順番に触る方式）。
+   以前は「指から .34 以内の矢印をまとめて消す＋経路の .5 先まで飛ばせる」だったので、触っただけで先の矢印まで消え、本家より消えやすかった。
+   ・経路が通る A・B・C のセンサーを順に並べた列（n.q）を、先頭から順に消していく。D・E は使わない。矢印も区間ごとに消える。
+   ・区間は、触ってから離れる（次のセンサーへ動く）と消える。最後の区間だけは、触れた瞬間に消えて完成。
+   ・次の区間に触れたら、先頭の区間は飛ばせる（飛ばせるのは1つだけ）。
+     ただし 3 区間以下のスライドの最後から2番目と、V 字1本だけのスライドの各辺のまん中（need）は、触らないと先へ進めない。
+   なぞりを受け付け始めるのは ☆の時刻の 0.1 秒前から（maimai と同じ 6 フレーム前）。早くから受け付けると、
+   前のスライドをなぞっている指が通っただけで、まだ☆が来ていないスライドが FAST GOOD で取れてしまう */
 const SL_OPEN = .1;
-const SL_LOOK = .5;             // 一度に進めるのは経路の少し先まで（離れたボタンを押しても飛ばない）
-// 指の点 p が経路上の点 (sx, sy) をなぞったことになるか。
-// リング付近の経路（円周のスライドなど）は、リングの外側（ボタンのあたり）でも、リングの少し内側でも、
-// 角度が合っていればなぞった扱いにする（iPad では指がリングより内側を通りやすく、内側を通ると取れなかったため）
-function slideNear(p, sx, sy, tol2) {
-  const dx = p[0] - sx, dy = p[1] - sy;
-  if (dx * dx + dy * dy < tol2) return true;
-  const rs = Math.hypot(sx, sy);
-  if (rs < .8) return false;
-  const rf = Math.hypot(p[0], p[1]);
-  if (rf < rs - .55 || rf > rs + .55) return false;
-  let da = Math.atan2(p[1], p[0]) - Math.atan2(sy, sx); da = Math.atan2(Math.sin(da), Math.cos(da));
-  return Math.abs(da) * rs < SL_TOL;
+const SL_AIN = .62;   // A と B の境目（リング半径=1）
+function slideQueue(n, segs) {
+  const st = .01, K = Math.max(1, Math.ceil(n.len / st)), runs = [];
+  for (let i = 0; i <= K; i++) {
+    const [x, y] = pathAt(n, i / K), r = Math.hypot(x, y), id = r < .28 ? 0 : (r < SL_AIN ? 10 : 20) + laneOfAngle(Math.atan2(y, x)), L = n.len * i / K;
+    const e = runs[runs.length - 1];
+    if (e && e.id === id) { e.b = L; e.lo = Math.min(e.lo, r); e.hi = Math.max(e.hi, r); }
+    else runs.push({ id, a: L, b: L, lo: r, hi: r });
+  }
+  // 角をかすめただけのセンサーは数えない
+  const q = [];
+  runs.forEach((e, i) => {
+    if (i && i < runs.length - 1 && e.b - e.a < .14) return;
+    const l = q[q.length - 1];
+    if (l && l.id === e.id) { l.b = e.b; l.lo = Math.min(l.lo, e.lo); l.hi = Math.max(l.hi, e.hi); } else q.push({ ...e });
+  });
+  for (let i = 1; i < q.length; i++) q[i].a = q[i - 1].b = (q[i].a + q[i - 1].b) / 2;
+  for (const s of q) {
+    s.ring = s.id >= 20 && s.lo > .95;                                      // 円周のスライド
+    s.or = s.id >= 20 && s.lo < .75 && s.lo > SL_AIN + .01 ? s.id - 10 : -1;   // 1-3 のまん中（A2/B2 のどちらでもよい）
+  }
+  if (q.length > 1 && q.length <= 3) q[q.length - 2].need = true;
+  if (segs.length === 1 && segs[0].shape === 'V') for (let i = 1; i < q.length - 1; i++) if (q[i].or >= 0) q[i].need = true;
+  return q;
+}
+function slideOn(s, p) {
+  const r = Math.hypot(p[0], p[1]), hit = id => {
+    if (!id) return r < .34 + SL_PAD;
+    let d = Math.atan2(p[1], p[0]) - laneAng(id % 10); d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d)));
+    if (id < 20) return r > .18 - SL_PAD && r < .66 + SL_PAD && d < Q / 2 + (.06 + SL_PAD) / Math.max(r, .4);
+    // 円周のスライドは、リングの少し内側を通っても取れる（iPad では指が内側を通りやすいため）
+    return r > (s.ring ? .5 : SL_AIN) - SL_PAD && r < 1.6 && d < Q / 2 + SL_PAD;
+  };
+  return hit(s.id) || (s.or >= 0 && hit(s.or));
 }
 function advanceSlide(n, S) {
-  if (!S.length) return;
-  const tol2 = SL_TOL * SL_TOL;
-  for (let guard = 0; guard < 24; guard++) {
-    // 曲がり角の近くまでなぞれていたら、角をショートカットして次の辺に乗った指でも進める
-    let look = SL_LOOK;
-    if (n.cor) for (const c of n.cor) { const d = c.L - n.prog; if (d > 0 && d <= c.ext) look = Math.max(look, d + c.ext); }
-    const i0 = Math.floor(n.prog / n.ss), i1 = Math.min(n.K, Math.ceil((n.prog + look) / n.ss));
-    // gate：このスライドをなぞれるようになる時刻。合図が遅れて届いたとき、それより前になぞった跡（前のスライドなど）は数えない
-    let best = -1, bp = null;
-    const gate = n.t - SL_OPEN;
-    for (let i = i1; i > i0 && best < 0; i--) {
-      const x = n.samp[i * 2], y = n.samp[i * 2 + 1];
-      for (const p of S) {
-        if (p[2] != null && !p[3] && p[2] < gate) continue;
-        if (slideNear(p, x, y, tol2)) { best = i; bp = p; break; }
-      }
+  const q = n.q, gate = n.t - SL_OPEN;
+  let i = n.qi || 0;
+  const step = () => { i++; n.qon = false; };
+  for (const p of S) {
+    // 受け付け始める前になぞった跡・置きっぱなしの指は数えない（動かしている指の今の位置は数える）
+    if (p[2] != null && !p[3] && p[2] < gate) continue;
+    while (i < q.length) {
+      const i0 = i, last = i === q.length - 1;
+      if (slideOn(q[i], p)) { n.qon = true; if (last) step(); }
+      if (!last && (n.qon || !q[i].need) && slideOn(q[i + 1], p)) { step(); n.qon = true; if (i === q.length - 1) step(); }
+      if (i === i0) break;
+      // ここまでなぞった時刻（わからないときは今の時刻で判定）。前になぞった時刻より前には戻さない
+      n.progT = p[2] != null ? Math.max(p[2], gate, n.progT != null ? n.progT : -1e9) : null;
     }
-    if (best < 0) return;
-    n.prog = Math.min(n.len, best * n.ss);
-    // ここまでなぞった時刻（わからないときは今の時刻で判定）。前になぞった時刻より前には戻さない
-    n.progT = bp && bp[2] != null ? Math.max(bp[2], gate, n.progT != null ? n.progT : -1e9) : null;
   }
+  // 触っていた先頭の区間から指が離れたら、その区間は消える
+  if (n.qon && i < q.length - 1 && !S.some(p => (p.length > 3 || p[2] == null) && slideOn(q[i], p))) step();
+  n.qi = i; n.prog = i >= q.length ? n.len : q[i].a;
 }
 // すべらせてそのボタンに入った指が、まだそのボタンにいるか（境目付近で指がぶれてもホールドが抜けないように）
 function laneHeld(lane) { for (const p of ptrs.values()) if (p.lane === lane) return true; return false; }
@@ -2696,14 +2697,14 @@ function update(now, pf) {
     }
     if (now < n.t - SL_OPEN) continue;
     advanceSlide(n, S);
-    if (n.prog >= n.len - .18) {
+    if (n.qi >= n.q.length) {
       fin(n); const w = slideWin(n), d = (n.progT != null ? Math.min(n.progT, nj) : nj) - w.ref, ad = Math.abs(d);
       judge(ad <= w.P ? 0 : ad <= w.G ? 1 : 2, d, ex, ey, col, 'slide', n);
     }
     else if (nj > n.s1 + SL_M + mg - MISS_LATE) {
       fin(n);
       // maimai と同じ：最後のエリアだけなぞり残したときは MISS ではなく LATE GOOD
-      if (n.prog > 0 && n.prog >= n.len - .18 - SL_LAST) judge(2, nj - slideWin(n).ref, ex, ey, col, 'slide', n);
+      if (n.qi > 0 && n.qi === n.q.length - 1) judge(2, nj - slideWin(n).ref, ex, ey, col, 'slide', n);
       else judge(3, NaN, ex, ey, col, 'slide', n);
     }
   }
@@ -3377,7 +3378,7 @@ function rebase(pos, resetNotes) {
   killBus(bus); bus = makeBus(); stopTrack(false);
   if (resetNotes) {
     for (const n of r.notes) {
-      if (n.t >= pos && !n.skip) { n.fin = false; n.hh = false; n.holding = false; n.prog = 0; n.progT = null; n.rel = 0; n.lastT = null; n.jr = null; n.jq = null; n.asRaw = null; n.asInner = false; n.grp = false; }
+      if (n.t >= pos && !n.skip) { n.fin = false; n.hh = false; n.holding = false; n.prog = 0; n.progT = null; n.qi = 0; n.qon = false; n.rel = 0; n.lastT = null; n.jr = null; n.jq = null; n.asRaw = null; n.asInner = false; n.grp = false; }
       else n.fin = true;
     }
     r.first = 0; while (r.first < r.notes.length && r.notes[r.first].fin) r.first++;
