@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v185</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v186</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -565,7 +565,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           </li>
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
-          <li>判定幅は PERFECT ±65ms（中心の ±22ms は CRITICAL PERFECT）・GREAT ±120ms・GOOD ±200ms。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは maimai と同じで、0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.15秒まで CRITICAL PERFECT・0.20秒まで PERFECT・0.25秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
+          <li>判定幅は maimai と同じで、PERFECT ±50ms（中心の ±17ms は CRITICAL PERFECT）・GREAT ±100ms・GOOD ±150ms。スライドは、☆が最後の区間に入る時刻から PERFECT ±233ms（ゆっくりのスライドほど少し広がる）・GREAT ±483ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは maimai と同じで、0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.15秒まで CRITICAL PERFECT・0.20秒まで PERFECT・0.25秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
           <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
@@ -775,8 +775,8 @@ const T_SUB = [[9 * FR, 10.5 * FR], [13 * FR, 14 * FR]];   // PERFECT・GREAT �
 const JUDGE_PRESETS = {
   normal: { tap: [.05, .10, .15],  touch: TOUCH_W, slide: [.30, .52, .64] },
   // タップ・ホールドの始点は maimai でらっくす と同じ幅（v165）：PERFECT ±3F（CRITICAL ±1F）・GREAT ±6F・GOOD ±9F。
-  // PERFECT・GREAT の中の区切りも 1F ごと（16.7 / 33.3 / 50 ms、66.7 / 83.3 / 100 ms）で maimai と同じ。スライドは今までどおり
-  wide:   { tap: [3 * FR, 6 * FR, 9 * FR],  touch: TOUCH_W, slide: [.36, .58, .72] },
+  // PERFECT・GREAT の中の区切りも 1F ごと（16.7 / 33.3 / 50 ms、66.7 / 83.3 / 100 ms）で maimai と同じ
+  wide:   { tap: [3 * FR, 6 * FR, 9 * FR],  touch: TOUCH_W, slide: [14 * FR, 29 * FR, 36 * FR] },   // スライドも本家と同じ（v186）：PERFECT ±14F（＋T/4）・GREAT ±29F・☆が着いてから 36F で MISS
   easy:   { tap: [.11, .18, .26],  touch: TOUCH_W, slide: [.46, .68, .82] },
 };
 let W_P = .07, W_G = .125, W_D = .18, T_P = TOUCH_W[0], T_G = TOUCH_W[1], T_D = TOUCH_W[2], SL_P = .3, SL_G = .5, SL_M = .6;
@@ -2568,6 +2568,7 @@ function subTier(j, d, kind, n) {
   if (kind === 'touch') { const b = T_SUB[j], ad = Math.max(0, d); return ad <= b[0] ? 0 : ad <= b[1] ? 1 : 2; }
   const sw = kind === 'slide' && n && n.type === 'slide' ? slideWin(n) : null;
   const P = sw ? sw.P : kind === 'slide' ? SL_P : kind === 'touch' ? T_P : W_P, G = sw ? sw.G : kind === 'slide' ? SL_G : kind === 'touch' ? T_G : W_G;
+  if (sw && j === 1) { const ad = Math.abs(d); return ad <= 21 * FR ? 0 : ad <= 25 * FR ? 1 : 2; }
   const lo = j === 0 ? 0 : P, hi = j === 0 ? P : G, x = (Math.abs(d) - lo) / Math.max(hi - lo, 1e-6);
   return x <= 1 / 3 ? 0 : x <= 2 / 3 ? 1 : 2;
 }
@@ -2610,15 +2611,14 @@ function judge(j, d, px, py, col, kind, n) {
 /* スライドの判定は maimai でらっくす に合わせる。
    ・基準の時刻は、☆が「最後のエリア」（終点のボタンのあたり）に入った時刻（☆が終点に着いた時刻ではない）。
      指も最後のエリアに入ったところで取れるので、以前は☆が終点に着く時刻とくらべていて、ちょうどになぞっても FAST の GREAT・GOOD になっていた
-   ・☆が最後のエリアにいる時間 T の 1/4 だけ、PERFECT の幅を前後に広げる（最大 ±0.6 秒）。
-     ゆっくりのスライドほど PERFECT が出やすく、ふつうになぞれば GREAT・GOOD はほとんど出ない
-   ・早すぎ・遅すぎだけ GREAT・GOOD（FAST / LATE）。最後のエリアだけ残したときは LATE GOOD */
-const SL_LAST = .38;   // 最後のエリアの長さ（経路にそって。終点のボタンのマスに入ってから終点まで）
+   ・PERFECT は ±14F（233ms）。☆が最後のエリアにいる時間 T の 1/4 だけ前後に広がる（広がるのは最大 22F）。
+     GREAT は ±29F（483ms。21F・25F で3段階）、それより外は GOOD。GREAT・GOOD の終わりは T では広がらない。
+     v185 までは PERFECT ±360ms・GREAT ±580ms で、本家よりずっとゆるかった
+   ・最後のエリアだけ残したときは LATE GOOD */
 function slideWin(n) {
   if (n.slw) return n.slw;
-  const dur = Math.max(n.s1 - n.s0, .001), ref = n.s0 + dur * clamp((n.len - SL_LAST) / n.len, .5, 1), T = n.s1 - ref;
-  const P = Math.max(SL_P, Math.min(SL_P + T / 4, .6));
-  return (n.slw = { ref, P, G: Math.max(SL_G, P + .05) });
+  const ref = n.s0 + Math.max(n.s1 - n.s0, .001) * n.q[n.q.length - 1].a / n.len, T = n.s1 - ref;
+  return (n.slw = { ref, P: SL_P + Math.min(T / 4, 22 * FR), G: SL_G });
 }
 const HOLD_SHORT = .3;    // これより短いホールドはタップと同じ操作でOK（離しても減点なし）
 const HOLD_GRACE = .15;   // 終点の直前は離しても数えない
