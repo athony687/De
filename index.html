@@ -438,7 +438,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v186</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v187</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -565,7 +565,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           </li>
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
-          <li>判定幅は maimai と同じで、PERFECT ±50ms（中心の ±17ms は CRITICAL PERFECT）・GREAT ±100ms・GOOD ±150ms。スライドは、☆が最後の区間に入る時刻から PERFECT ±233ms（ゆっくりのスライドほど少し広がる）・GREAT ±483ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは maimai と同じで、0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.15秒まで CRITICAL PERFECT・0.20秒まで PERFECT・0.25秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
+          <li>判定幅は maimai より少し厳しめで、早い側（FAST）をより厳しくしています。PERFECT は早い側 42ms・遅い側 46ms（maimai は ±50ms）、CRITICAL PERFECT は早い側 14ms・遅い側 15ms、GREAT は早い側 83ms・遅い側 92ms。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
           <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
@@ -779,6 +779,12 @@ const JUDGE_PRESETS = {
   wide:   { tap: [3 * FR, 6 * FR, 9 * FR],  touch: TOUCH_W, slide: [14 * FR, 29 * FR, 36 * FR] },   // スライドも本家と同じ（v186）：PERFECT ±14F（＋T/4）・GREAT ±29F・☆が着いてから 36F で MISS
   easy:   { tap: [.11, .18, .26],  touch: TOUCH_W, slide: [.46, .68, .82] },
 };
+/* 判定の厳しさ（v187）：maimai より少し厳しくする。maimai DX NET の直近46プレイで FAST 1699・LATE 1102（FAST が約1.5倍）だったので、
+   早い側をより厳しくする。ずれを 早い側 6/5 倍・遅い側 12/11 倍 に数えてから、maimai の幅で判定する。
+   → タップの PERFECT は 早い側 41.7ms・遅い側 45.8ms（maimai は ±50ms）。
+   ノーツを取れる範囲（いちばん外の GOOD の幅・inWin）は変えない。せまくすると「叩いたのに反応しない」になるため */
+const STRICT_F = 6 / 5, STRICT_L = 12 / 11;
+const strictD = d => d * (d < 0 ? STRICT_F : STRICT_L);
 let W_P = .07, W_G = .125, W_D = .18, T_P = TOUCH_W[0], T_G = TOUCH_W[1], T_D = TOUCH_W[2], SL_P = .3, SL_G = .5, SL_M = .6;
 // スライドのセンサーを、判定「やさしい」のときだけ少し大きくする（リング半径=1）
 let SL_PAD = 0;
@@ -2383,7 +2389,7 @@ const brkC = n => n.each ? C.ebrk : C.brk;
 const colOf = n => n.brk ? brkC(n) : n.each ? C.each : n.type === 'slide' ? C.slide : (n.type === 'touch' || n.type === 'thold') ? C.touch : C.tap;
 const fin = n => { n.fin = true; };
 function grade(d, touch) {
-  const ad = Math.abs(d);
+  const ad = Math.abs(strictD(d));
   return touch ? (ad <= T_P ? 0 : ad <= T_G ? 1 : 2) : (ad <= W_P ? 0 : ad <= W_G ? 1 : 2);
 }
 const winD = n => (n.type === 'touch' || n.type === 'thold') ? T_D : W_D;
@@ -2564,6 +2570,7 @@ function sweepTouch(st, x, y, t) {
 // PERFECT・GREAT の中をずれの大きさで3つに分ける（0 = いちばん内側。PERFECT の 0 が CRITICAL PERFECT）
 function subTier(j, d, kind, n) {
   if (j >= 2 || !Number.isFinite(d)) return 0;
+  d = strictD(d);
   // タッチは maimai と同じ区切り（早い側は d = 0 にしてあるので CRITICAL PERFECT）
   if (kind === 'touch') { const b = T_SUB[j], ad = Math.max(0, d); return ad <= b[0] ? 0 : ad <= b[1] ? 1 : 2; }
   const sw = kind === 'slide' && n && n.type === 'slide' ? slideWin(n) : null;
@@ -2698,7 +2705,7 @@ function update(now, pf) {
     if (now < n.t - SL_OPEN) continue;
     advanceSlide(n, S);
     if (n.qi >= n.q.length) {
-      fin(n); const w = slideWin(n), d = (n.progT != null ? Math.min(n.progT, nj) : nj) - w.ref, ad = Math.abs(d);
+      fin(n); const w = slideWin(n), d = (n.progT != null ? Math.min(n.progT, nj) : nj) - w.ref, ad = Math.abs(strictD(d));
       judge(ad <= w.P ? 0 : ad <= w.G ? 1 : 2, d, ex, ey, col, 'slide', n);
     }
     else if (nj > n.s1 + SL_M + mg - MISS_LATE) {
