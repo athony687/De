@@ -454,7 +454,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v192</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v193</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -474,6 +474,10 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <button type="button" class="cnav next" id="songNext" aria-label="次の曲">▶</button>
         </div>
         <div class="selinfo" id="selInfo" aria-live="polite"></div>
+        <div class="segs" role="radiogroup" aria-label="BREAK の数">
+          <input type="radio" name="bmode" id="b_norm" value="norm"><label for="b_norm">ふつうの譜面</label>
+          <input type="radio" name="bmode" id="b_all" value="all"><label for="b_all">全BREAK<small>どの曲も全ノーツがBREAK</small></label>
+        </div>
       </div>
       <div class="weekly" id="weeklyBox" hidden></div>
       <button type="button" class="ghost danbtn" id="danOpenBtn"><b>段位道場</b><span id="danNowTxt">段位なし</span></button>
@@ -2044,7 +2048,26 @@ function chartInfo(id) {
   if (!PARSED[id]) PARSED[id] = parseChart(e.text);
   return { id, builtin: false, title: e.title, label: e.label, lv: e.lv || '', song: PARSED[id], first: +e.first || 0, bestKey: id };
 }
-const currentChart = () => (kataCur && chartInfo(KATA_ID)) || chartInfo(settings.chart) || chartInfo('b:basic');
+// 全BREAK モード：選んだ曲の全部のノーツを BREAK にして遊ぶ。記録は、ふつうの譜面とは別に残す（sid・bestKey）
+const BRK_SONG = new Map();
+function allBrkSong(song) {
+  let b = BRK_SONG.get(song);
+  if (!b) {
+    const cp = new Map(), notes = song.notes.map(n => { const c = { ...n, brk: true }; cp.set(n, c); return c; });
+    for (const n of notes) if (n.tg) n.tg = n.tg.map(o => cp.get(o) || o);
+    b = { ...song, notes }; BRK_SONG.set(song, b);
+  }
+  return b;
+}
+const isBrkId = id => BUNDLED.some(b => b.id === id && b.allBrkOf);
+// 専用の全BREAK譜面がある曲は、その記録といっしょにする
+function brkKey(k) { if (isBrkId(k)) return k; const d = BUNDLED.find(b => b.allBrkOf === k); return d ? d.id : k + '|brk'; }
+function withBrk(ch) {
+  if (!ch || !settings.allBrk || isBrkId(ch.id)) return ch;
+  return { ...ch, title: ch.title + '（全BREAK）', song: allBrkSong(ch.song), bestKey: brkKey(ch.bestKey), sid: brkKey(ch.id), allBrk: true };
+}
+const splitId = ch => ch.sid || ch.id;
+const currentChart = () => (kataCur && chartInfo(KATA_ID)) || withBrk(chartInfo(settings.chart) || chartInfo('b:basic'));
 const hueOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const fmtTime = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
@@ -3577,9 +3600,9 @@ function showResult(r) {
     if (lastRate && !omk) msg += ` ／ ${rateMsg(lastRate)}`;
     // 通常の通しプレイは、裏で4分割の区間ごとの記録にもする（区間の自己ベストを上回った区間だけ書きかえる）
     if (!r.drill && !r.coach && !r.demo) {
-      const up = splitFromFull(r, ch.id);
+      const up = splitFromFull(r, splitId(ch));
       if (up.length) msg += `\n4分割の自己ベスト更新：${up.map(u => `区間${u.k + 1} ${fmtAcc(u.acc)}%`).join('・')}`;
-      if (r.rate == null || Math.abs(r.rate - 1) < 1e-6) vsLearn(r, ch.id);   // オトモダチ対戦のボットが、あなたのミスのしかたをまねるために覚える
+      if (!ch.allBrk && !isBrkId(ch.id) && (r.rate == null || Math.abs(r.rate - 1) < 1e-6)) vsLearn(r, ch.id);   // オトモダチ対戦のボットが、あなたのミスのしかたをまねるために覚える
     }
   }
   $('#resBest').textContent = msg;
@@ -3894,7 +3917,7 @@ function updSplitField() {
   $('#playBtn').textContent = settings.practice ? 'PRACTICE' : on ? `区間${splitK() + 1}をプレイ` : lifeOn() ? `ライフ${lifeN()}でプレイ` : bordOn() ? `${bordName(bordN())}（${bordN()}%）でプレイ` : 'PLAY';
   updLifeField();
   if (!on) return;
-  const secs = ch && ch.song ? splitSecs(ch.song.notes) : [], hist = ch ? getSplitHist(ch.id) : [];
+  const secs = ch && ch.song ? splitSecs(ch.song.notes) : [], hist = ch ? getSplitHist(splitId(ch)) : [];
   box.innerHTML = secs.map(sc => {
     const h = hist[sc.k];
     return `<input type="radio" name="splitk" id="sk${sc.k}" value="${sc.k}"${sc.k === splitK() ? ' checked' : ''}><label for="sk${sc.k}">区間${sc.k + 1}<small>${secRange(sc)}</small><small>${h ? fmtAcc(h.best) + '%' : '未プレイ'}</small></label>`;
@@ -3915,8 +3938,8 @@ async function playSplit(k) {
 // 区間（等速）のあと：記録して、ミスした所があれば0.8倍から特訓、なければ次の区間へ
 function splitFlowNext(r) {
   histAdd(r, playing, achieve(r, false));
-  const k = r.drill.split.k, acc = achieve(r, false), hist = getSplitHist(playing.id), prev = hist[k];
-  hist[k] = { best: prev ? Math.max(prev.best, acc) : acc, last: acc }; setSplitHist(playing.id, hist);
+  const k = r.drill.split.k, acc = achieve(r, false), hist = getSplitHist(splitId(playing)), prev = hist[k];
+  hist[k] = { best: prev ? Math.max(prev.best, acc) : acc, last: acc }; setSplitHist(splitId(playing), hist);
   const spots = tokSpots(r);
   if (!spots.length && k >= 3) { showResult(r); $('#resCoach').textContent = '4分割：最後の区間まで取れました！通しで挑戦してみましょう'; $('#resCoach').hidden = false; return; }
   stopTrack(true);
@@ -3977,9 +4000,9 @@ function splitResult(r) {
   box.hidden = true; btn.hidden = true; tb.hidden = true; splitNext = null; tokNext = null;
   if (r.auto || r.demo || r.kata || !r.drill || !r.drill.split || !playing) return;
   if (r.drill.split.tok) return tokResult(r);
-  const k = r.drill.split.k, acc = achieve(r, false), hist = getSplitHist(playing.id), prev = hist[k];
+  const k = r.drill.split.k, acc = achieve(r, false), hist = getSplitHist(splitId(playing)), prev = hist[k];
   hist[k] = { best: prev ? Math.max(prev.best, acc) : acc, last: acc };
-  setSplitHist(playing.id, hist);
+  setSplitHist(splitId(playing), hist);
   // 記録の行：区間の自己ベスト
   $('#resBest').textContent = !prev ? `区間${k + 1}の初プレイ！記録を保存しました`
     : acc > prev.best ? `区間${k + 1}の自己ベスト更新（前回まで ${fmtAcc(prev.best)}%）`
@@ -4254,7 +4277,7 @@ function rowsData() {
       sub: `${e.lv ? e.lv + ' · ' : ''}${s.notes.length} ノーツ · ${fmtTime(s.endT - 2)} · ${au ? '♪ ' + au : '音源なし'}` });
   }
   // 並べかえ（レベル・曲名・達成率・ノーツ数）。同じ値なら レベル → 曲名 の順
-  const accOf = r => { const b = getBest(r.id === 'b:basic' ? 'basic' : r.id === 'b:expert' ? 'expert' : r.id); return b ? b.acc : null; };
+  const accOf = r => { const b = getBest(listKey(r.id)); return b ? b.acc : null; };
   const notesOf = r => { const c = chartInfo(r.id); return c && c.song ? c.song.notes.length : 0; };
   const base = (a, b) => lvNum(a.lv) - lvNum(b.lv) || a.title.localeCompare(b.title, 'ja') || lvNum(a.lv) - lvNum(b.lv);
   const key = SORTS.includes(settings.sort) ? settings.sort : 'lv', sg = settings.sortDesc ? -1 : 1;
@@ -4294,8 +4317,9 @@ let ROWS = [];
 // 曲の行の右に、通常モード（練習・4分割・オートは入らない）の自己ベストを出す
 // カードに大きく出す、曲名の頭文字（かっこ・記号は飛ばして最初の文字・数字）
 function initialOf(t) { const m = String(t || '').match(/[\p{L}\p{N}]/u); return (m ? m[0] : Array.from(String(t || '?').trim())[0] || '?').toUpperCase(); }
+const listKey = id => { const k = id === 'b:basic' ? 'basic' : id === 'b:expert' ? 'expert' : id; return settings.allBrk ? brkKey(k) : k; };
 function pbHtml(id) {
-  const b = getBest(id === 'b:basic' ? 'basic' : id === 'b:expert' ? 'expert' : id);
+  const b = getBest(listKey(id));
   if (!b) return '<span class="mybest none">—</span>';
   const [rk, cls] = rankOf(b.acc);
   return `<span class="mybest" aria-label="自己ベスト ${fmtAcc(b.acc)}%"><b class="rank ${cls}">${rk}</b><span>${(Math.floor(b.acc * 100 + 1e-6) / 100).toFixed(2)}%</span></span>`;
@@ -4616,7 +4640,7 @@ $('#weeklyBox').addEventListener('click', e => {
   const b = e.target.closest('[data-wk]'); if (!b) return;
   const id = b.dataset.id; if (!BUNDLED.some(x => x.id === id)) return;
   const life = b.dataset.wk === 'life';
-  settings.chart = id; settings.practice = false; settings.split = false; settings.life = life; settings.border = false;
+  settings.chart = id; settings.practice = false; settings.split = false; settings.life = life; settings.border = false; settings.allBrk = false;
   if (life) settings.lifeN = WEEKLY_LIFE;
   saveSettings(); syncForm(); centerSel(true);
   if (STORED[id] && !AUDIO[id]) ensureAudio(id);
@@ -4710,10 +4734,10 @@ function danStart(cid) {
   if (danSongs(c).length < c.songs.length) { toast('このコースの曲が見つかりませんでした'); return; }
   if (omk) omkEnd();
   if (vs) vsEnd();
-  const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto, chart: settings.chart };
+  const save = dan ? dan.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, allBrk: !!settings.allBrk, auto: settings.auto, chart: settings.chart };
   clearTimeout(danTimer); danTimer = 0;
   dan = { c, i: 0, life: c.life, max: c.life, start: c.life, tracks: [], save, zero: -1 };
-  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;   // 段位は等速の通しだけ
+  settings.practice = settings.split = settings.life = settings.border = settings.allBrk = settings.auto = false;   // 段位は等速の通しだけ
   danOv.hidden = true;
   initAudio();
   danGo();
@@ -5055,9 +5079,9 @@ function vsStart(i) {
   if (!o || !BUNDLED.some(b => b.id === o.chart)) { toast('この相手の曲が見つかりませんでした'); return; }
   if (omk) omkEnd();
   if (dan) danEnd();
-  const save = vs ? vs.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto, chart: settings.chart };
+  const save = vs ? vs.save : { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, allBrk: !!settings.allBrk, auto: settings.auto, chart: settings.chart };
   vs = { o, save };
-  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;   // 対戦は等速の通しだけ
+  settings.practice = settings.split = settings.life = settings.border = settings.allBrk = settings.auto = false;   // 対戦は等速の通しだけ
   vsOv.hidden = true;
   initAudio();
   vsGo();
@@ -5139,6 +5163,7 @@ function histAdd(r, ch, acc) {
   else if (r.bord) tags.push(`${r.bord.thr}%`);
   const prev = getBest(ch.bestKey), full = !split && !r.practice;
   const e = { at: Date.now(), id: ch.id, t: ch.title, l: ch.label, v: danLvTxt(ch), a: Math.round(acc * 1e4) / 1e4, c: [r.cp, r.cnt[0] - r.cp, r.cnt[1], r.cnt[2], r.cnt[3]], f: r.fast, s: r.late };
+  if (ch.allBrk) e.k = 1;
   if (tags.length) e.g = tags;
   if (full) e.u = 1;
   if (failed) e.x = 1;
@@ -5154,7 +5179,7 @@ function renderHist() {
   histOv.querySelectorAll('[data-hf]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hf === histF)));
   const F = a.reduce((n, e) => n + e.f, 0), L = a.reduce((n, e) => n + e.s, 0);
   $('#histSum').textContent = a.length ? `${a.length}プレイ · FAST ${F} / LATE ${L}` : '';
-  $('#histList').innerHTML = a.slice(0, histN).map(e => `<button type="button" class="hist-row" data-hid="${esc(e.id)}">
+  $('#histList').innerHTML = a.slice(0, histN).map(e => `<button type="button" class="hist-row" data-hid="${esc(e.id)}" data-hk="${e.k ? 1 : 0}">
       <span class="hd">${histDate(e.at)}${(e.g || []).map(g => `<span class="htag">${esc(g)}</span>`).join('')}${e.x ? '<span class="htag ng">途中終了</span>' : ''}${e.b ? '<span class="htag nb">自己ベスト</span>' : ''}</span><span class="hd hr">${esc(e.l)} ${esc(e.v)}</span>
       <span class="ht">${esc(e.t)}</span><span class="ha">${e.x ? '' : `<em>${esc(rankOf(e.a)[0])}</em>`}${fmtAcc(e.a)}%</span>
       <span class="hj">CP ${e.c[0]} · P ${e.c[1]} · GREAT ${e.c[2]} · GOOD ${e.c[3]} · MISS ${e.c[4]}</span><span class="hj hr">FAST ${e.f} / LATE ${e.s}</span>
@@ -5172,7 +5197,7 @@ histOv.addEventListener('click', e => {
   // 行を押すと、その曲を選んだ状態で曲選択へ戻る
   const row = e.target.closest('[data-hid]'); if (!row) return;
   if (!ROWS.some(x => x.id === row.dataset.hid)) { toast('この譜面は、もうありません'); return; }
-  settings.chart = row.dataset.hid; saveSettings(); renderSongs(); bestLine(); histHide(); requestAnimationFrame(() => centerSel(false));
+  settings.chart = row.dataset.hid; settings.allBrk = row.dataset.hk === '1'; saveSettings(); syncForm(); histHide(); requestAnimationFrame(() => centerSel(false));
 });
 $('#vsOpenBtn').addEventListener('click', openVs);
 $('#vsClose').addEventListener('click', () => { vsOv.hidden = true; $('#vsOpenBtn').focus({ preventScroll: true }); });
@@ -5203,6 +5228,7 @@ function syncForm() {
   $('#jofs').value = jofsMs(); $('#jauto').checked = settings.jauto !== false;
   $('#hands').checked = settings.hands !== false;
   ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : settings.border ? 'bord' : 'play'))).checked = true;
+  $(settings.allBrk ? '#b_all' : '#b_norm').checked = true;
   ($('#c_' + (minusOn() ? 'minus' : 'acc'))).checked = true;
   ($('#a_' + ({ on: 'on', noslide: 'ns', off: 'off' })[ansMode()])).checked = true;
   $('#avol').value = ansVolPct(); updAvol();
@@ -5215,6 +5241,9 @@ function syncForm() {
 document.querySelectorAll('input[name=pmode]').forEach(el => el.addEventListener('change', () => {
   settings.practice = el.value === 'practice'; settings.split = el.value === 'split'; settings.life = el.value === 'life'; settings.border = el.value === 'border'; saveSettings();
   updSweepBtn(); updSplitField();
+}));
+document.querySelectorAll('input[name=bmode]').forEach(el => el.addEventListener('change', () => {
+  settings.allBrk = el.value === 'all'; saveSettings(); syncForm();
 }));
 document.querySelectorAll('input[name=cmode]').forEach(el => el.addEventListener('change', () => {
   settings.count = el.value === 'minus' ? 'minus' : 'acc'; saveSettings();
@@ -6099,8 +6128,8 @@ function omkInfo() {
 }
 function omkStart() {
   omk = { st: omkLoad(), set: 0, step: null, chart: null, first: null, used: [],
-    save: { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, auto: settings.auto } };
-  settings.practice = settings.split = settings.life = settings.border = settings.auto = false;
+    save: { practice: settings.practice, split: settings.split, life: settings.life, border: settings.border, allBrk: !!settings.allBrk, auto: settings.auto } };
+  settings.practice = settings.split = settings.life = settings.border = settings.allBrk = settings.auto = false;
   omkNextSet();
 }
 function omkEnd() {
