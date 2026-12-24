@@ -454,7 +454,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v190</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v191</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
     </header>
     <form id="setup" class="card" autocomplete="off">
@@ -4234,7 +4234,7 @@ function rowsData() {
   const sortedB = BUNDLED.slice().sort((a, b) => lvNum(a.lv) - lvNum(b.lv) || a.title.localeCompare(b.title, 'ja'));
   for (const bd of sortedB) {
     const s = chartInfo(bd.id).song, au = audioName(bd.id);
-    rows.push({ id: bd.id, title: bd.title, label: bd.label, lv: bd.lv, lvCol: bd.lvCol || 'var(--gold)', hue: hueOf(bd.title), audioOnly: !bd.music,
+    rows.push({ id: bd.id, title: bd.title, label: bd.label, lv: bd.lv, lvCol: bd.lvCol || 'var(--gold)', hue: hueOf(bd.title), audioOnly: !bd.music, allBrk: !!bd.allBrkOf,
       sub: `${bd.lv} · ${s.notes.length} ノーツ · ${fmtTime(s.endT - 2)} · ${bd.music ? '内蔵曲' : au ? '♪ ' + au : '内蔵譜面'}` });
   }
   for (const e of IMPORTS) {
@@ -4256,10 +4256,12 @@ function rowsData() {
   const notesOf = r => { const c = chartInfo(r.id); return c && c.song ? c.song.notes.length : 0; };
   const base = (a, b) => lvNum(a.lv) - lvNum(b.lv) || a.title.localeCompare(b.title, 'ja') || lvNum(a.lv) - lvNum(b.lv);
   const key = SORTS.includes(settings.sort) ? settings.sort : 'lv', sg = settings.sortDesc ? -1 : 1;
+  // レベル順のとき、全BREAK の譜面はレベルに関係なく Lv.15 のすぐ左にまとめる（低い順でも高い順でも左）
+  const lvPos = r => r.allBrk ? (sg > 0 ? 14.95 : 15.05) : lvNum(r.lv);
   rows.forEach((r, i) => { r._i = i; if (key === 'acc') r._acc = accOf(r); if (key === 'notes') r._n = notesOf(r); });
   rows.sort((a, b) => {
     let d = 0;
-    if (key === 'lv') d = (lvNum(a.lv) - lvNum(b.lv)) * sg;
+    if (key === 'lv') d = (lvPos(a) - lvPos(b)) * sg;
     else if (key === 'name') d = a.title.localeCompare(b.title, 'ja') * sg;
     else if (key === 'notes') d = (a._n - b._n) * sg;
     else if (key === 'acc') {
