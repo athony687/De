@@ -544,7 +544,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v195</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v196</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -652,7 +652,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
             <label for="jofs">判定タイミング</label><output id="jofsOut" for="jofs">±0 ms</output>
             <input type="range" id="jofs" min="-150" max="150" step="1" value="0">
           </div>
-          <label class="check" for="mmfit"><input type="checkbox" id="mmfit" checked><span>タップの判定を maimai の結果に合わせる <small id="mmfitTxt"></small></span></label>
+          <label class="check" for="mmfit"><input type="checkbox" id="mmfit" checked><span>タップの判定を maimai の結果をもとに決める（maimai より厳しめ） <small id="mmfitTxt"></small></span></label>
           <label class="check" for="jauto"><input type="checkbox" id="jauto"><span>判定タイミングを自動で合わせる <small>プレイのあと、叩いたタイミングの平均のずれに合わせて調整する</small></span></label>
           <label class="check" for="guide"><input type="checkbox" id="guide" checked><span>カウント音 <small>音源のない譜面で、拍に合わせてカチカチ鳴らす（アンサー音とは別）</small></span></label>
           <label class="check" for="nagashi"><input type="checkbox" id="nagashi" checked><span>流し <small>リングに沿って指をすべらせ、入ったボタンのノーツも叩いた判定にする</small></span></label>
@@ -678,7 +678,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           </li>
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
-          <li>タップとホールドの判定幅は、maimai の結果と FAST・LATE の出方がそろうように、直近20プレイから決めます（詳細設定に今の幅が出ます）。PERFECT は 30〜50ms の間で、maimai（±50ms）より広くはなりません。CRITICAL PERFECT はその3分の1、GREAT は2倍。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
+          <li>タップとホールドの判定幅は、maimai の結果と FAST・LATE の出方がそろう幅を直近20プレイから出し、そこからさらに2割せまくします（詳細設定に今の幅が出ます）。PERFECT は 28〜40ms の間で、いつも maimai（±50ms）より厳しめです。CRITICAL PERFECT はその3分の1、GREAT は2倍。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
           <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
@@ -933,10 +933,12 @@ const strictD = d => d * (d < 0 ? STRICT_F : STRICT_L);
    maimai DX NET の直近43プレイ（12/22〜24、達成率80%以上）で、GREAT・GOOD が FAST / LATE で出た割合：
      13+・14 … FAST 2.31%・LATE 1.66%   14+ … FAST 4.42%・LATE 2.66%
    waiwai で叩いたずれが、この割合で PERFECT から外れるように、PERFECT の幅を 早い側・遅い側 べつべつに決める（直近20プレイの真ん中の値）。
-   maimai（±50ms）より広くはしない。30ms よりせまくもしない。取れる範囲（±150ms）は変えない。スライド・タッチは上の倍率のまま */
-const FIT_DEF = [50 / STRICT_F, 50 / STRICT_L], FIT_MIN = 30, FIT_MAX = 50, FIT_N = 20;
+   v196：waiwai は maimai より厳しくしたいので、合わせた幅をさらに FIT_HARD 倍にせまくする。
+   いちばん広くても 40ms（maimai は ±50ms）、せまくても 28ms。取れる範囲（±150ms）は変えない。スライド・タッチは上の倍率のまま */
+const FIT_DEF = [50 / STRICT_F, 50 / STRICT_L], FIT_HARD = .8, FIT_MIN = 28, FIT_MAX = 50 * FIT_HARD, FIT_N = 20;
+const fitHard = w => w.map(x => clamp(x * FIT_HARD, FIT_MIN, FIT_MAX));
 const fitTarget = v => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); return m && +m[1] >= 14.6 ? [.0442, .0266] : [.0231, .0166]; };
-let tapW = FIT_DEF.slice();
+let tapW = fitHard(FIT_DEF);
 const strictT = d => d * 50 / (d < 0 ? tapW[0] : tapW[1]);
 // 標準正規分布の逆関数（0 < p < .5）
 function zInv(p) {
@@ -959,17 +961,17 @@ function fitFromHist(e) {
   return [-(mu + sg * zInv(f)), mu - sg * zInv(l)];
 }
 function fitNow() {
-  if (settings.mmfit === false) return { w: FIT_DEF.slice(), n: 0 };
+  if (settings.mmfit === false) return { w: fitHard(FIT_DEF), n: 0 };
   const xs = [];
   for (const e of histLoad()) {
     if (xs.length >= FIT_N) break;
     if (!e.u || e.x || !(e.a >= 80) || !Array.isArray(e.c)) continue;
     const q = fitFromHist(e); if (q && q.every(Number.isFinite)) xs.push(q);
   }
-  const n = xs.length; if (!n) return { w: FIT_DEF.slice(), n };
+  const n = xs.length; if (!n) return { w: fitHard(FIT_DEF), n };
   const med = k => { const a = xs.map(x => x[k]).sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
   const g = n / (n + 2);   // 数が少ないうちは、はじめの幅に寄せておく
-  return { w: [0, 1].map(k => clamp(FIT_DEF[k] + (med(k) - FIT_DEF[k]) * g, FIT_MIN, FIT_MAX)), n };
+  return { w: fitHard([0, 1].map(k => FIT_DEF[k] + (med(k) - FIT_DEF[k]) * g)), n };
 }
 const fitTxt = f => `PERFECT は 早い側 ${f.w[0].toFixed(0)}ms・遅い側 ${f.w[1].toFixed(0)}ms` + (settings.mmfit === false ? '（固定）' : f.n ? `（直近${f.n}プレイから）` : '（まだ履歴がないので、はじめの幅）');
 let W_P = .07, W_G = .125, W_D = .18, T_P = TOUCH_W[0], T_G = TOUCH_W[1], T_D = TOUCH_W[2], SL_P = .3, SL_G = .5, SL_M = .6;
