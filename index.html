@@ -544,7 +544,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v194</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v195</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -652,6 +652,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
             <label for="jofs">判定タイミング</label><output id="jofsOut" for="jofs">±0 ms</output>
             <input type="range" id="jofs" min="-150" max="150" step="1" value="0">
           </div>
+          <label class="check" for="mmfit"><input type="checkbox" id="mmfit" checked><span>タップの判定を maimai の結果に合わせる <small id="mmfitTxt"></small></span></label>
           <label class="check" for="jauto"><input type="checkbox" id="jauto"><span>判定タイミングを自動で合わせる <small>プレイのあと、叩いたタイミングの平均のずれに合わせて調整する</small></span></label>
           <label class="check" for="guide"><input type="checkbox" id="guide" checked><span>カウント音 <small>音源のない譜面で、拍に合わせてカチカチ鳴らす（アンサー音とは別）</small></span></label>
           <label class="check" for="nagashi"><input type="checkbox" id="nagashi" checked><span>流し <small>リングに沿って指をすべらせ、入ったボタンのノーツも叩いた判定にする</small></span></label>
@@ -677,7 +678,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           </li>
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
-          <li>判定幅は maimai より少し厳しめで、早い側（FAST）をより厳しくしています。PERFECT は早い側 42ms・遅い側 46ms（maimai は ±50ms）、CRITICAL PERFECT は早い側 14ms・遅い側 15ms、GREAT は早い側 83ms・遅い側 92ms。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
+          <li>タップとホールドの判定幅は、maimai の結果と FAST・LATE の出方がそろうように、直近20プレイから決めます（詳細設定に今の幅が出ます）。PERFECT は 30〜50ms の間で、maimai（±50ms）より広くはなりません。CRITICAL PERFECT はその3分の1、GREAT は2倍。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
           <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
@@ -928,6 +929,49 @@ const JUDGE_PRESETS = {
    ノーツを取れる範囲（いちばん外の GOOD の幅・inWin）は変えない。せまくすると「叩いたのに反応しない」になるため */
 const STRICT_F = 6 / 5, STRICT_L = 12 / 11;
 const strictD = d => d * (d < 0 ? STRICT_F : STRICT_L);
+/* タップ・ホールドの始点は、maimai の結果に合わせる（v195）。
+   maimai DX NET の直近43プレイ（12/22〜24、達成率80%以上）で、GREAT・GOOD が FAST / LATE で出た割合：
+     13+・14 … FAST 2.31%・LATE 1.66%   14+ … FAST 4.42%・LATE 2.66%
+   waiwai で叩いたずれが、この割合で PERFECT から外れるように、PERFECT の幅を 早い側・遅い側 べつべつに決める（直近20プレイの真ん中の値）。
+   maimai（±50ms）より広くはしない。30ms よりせまくもしない。取れる範囲（±150ms）は変えない。スライド・タッチは上の倍率のまま */
+const FIT_DEF = [50 / STRICT_F, 50 / STRICT_L], FIT_MIN = 30, FIT_MAX = 50, FIT_N = 20;
+const fitTarget = v => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); return m && +m[1] >= 14.6 ? [.0442, .0266] : [.0231, .0166]; };
+let tapW = FIT_DEF.slice();
+const strictT = d => d * 50 / (d < 0 ? tapW[0] : tapW[1]);
+// 標準正規分布の逆関数（0 < p < .5）
+function zInv(p) {
+  const t = Math.sqrt(-2 * Math.log(p));
+  return -(t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t));
+}
+// 1プレイの叩いたずれ（秒）から、maimai と同じ割合になる 早い側・遅い側 の幅（ms）
+function fitFromDevs(devs, v) {
+  if (!devs || devs.length < 100) return null;
+  const a = devs.slice().sort((x, y) => x - y), [f, l] = fitTarget(v), at = q => { const x = q * (a.length - 1), i = Math.floor(x); return a[i] + ((a[i + 1] ?? a[i]) - a[i]) * (x - i); };
+  return [Math.round(-at(f) * 1e4) / 10, Math.round(at(1 - l) * 1e4) / 10];
+}
+// ずれを残していない前の履歴（v194 まで）は、FAST・LATE の数とそのときの幅から推定する
+function fitFromHist(e) {
+  if (e.q) { const k = Number.isFinite(e.j) ? e.j - jofsMs() : 0; return [e.q[0] - k, e.q[1] + k]; }   // 判定タイミングを動かしたぶんを直す
+  const n = e.c[0] + e.c[1] + e.c[2] + e.c[3]; if (n < 100) return null;
+  const zf = zInv((e.f + .5) / (n + 1)), zl = zInv((e.s + .5) / (n + 1)), w = e.w || FIT_DEF, sg = (w[0] + w[1]) / -(zf + zl);
+  if (!(sg > 0)) return null;
+  const mu = -w[0] - sg * zf, [f, l] = fitTarget(e.v);
+  return [-(mu + sg * zInv(f)), mu - sg * zInv(l)];
+}
+function fitNow() {
+  if (settings.mmfit === false) return { w: FIT_DEF.slice(), n: 0 };
+  const xs = [];
+  for (const e of histLoad()) {
+    if (xs.length >= FIT_N) break;
+    if (!e.u || e.x || !(e.a >= 80) || !Array.isArray(e.c)) continue;
+    const q = fitFromHist(e); if (q && q.every(Number.isFinite)) xs.push(q);
+  }
+  const n = xs.length; if (!n) return { w: FIT_DEF.slice(), n };
+  const med = k => { const a = xs.map(x => x[k]).sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const g = n / (n + 2);   // 数が少ないうちは、はじめの幅に寄せておく
+  return { w: [0, 1].map(k => clamp(FIT_DEF[k] + (med(k) - FIT_DEF[k]) * g, FIT_MIN, FIT_MAX)), n };
+}
+const fitTxt = f => `PERFECT は 早い側 ${f.w[0].toFixed(0)}ms・遅い側 ${f.w[1].toFixed(0)}ms` + (settings.mmfit === false ? '（固定）' : f.n ? `（直近${f.n}プレイから）` : '（まだ履歴がないので、はじめの幅）');
 let W_P = .07, W_G = .125, W_D = .18, T_P = TOUCH_W[0], T_G = TOUCH_W[1], T_D = TOUCH_W[2], SL_P = .3, SL_G = .5, SL_M = .6;
 // スライドのセンサーを、判定「やさしい」のときだけ少し大きくする（リング半径=1）
 let SL_PAD = 0;
@@ -2560,7 +2604,7 @@ const brkC = n => n.each ? C.ebrk : C.brk;
 const colOf = n => n.brk ? brkC(n) : n.each ? C.each : n.type === 'slide' ? C.slide : (n.type === 'touch' || n.type === 'thold') ? C.touch : C.tap;
 const fin = n => { n.fin = true; };
 function grade(d, touch) {
-  const ad = Math.abs(strictD(d));
+  const ad = Math.abs(touch ? strictD(d) : strictT(d));
   return touch ? (ad <= T_P ? 0 : ad <= T_G ? 1 : 2) : (ad <= W_P ? 0 : ad <= W_G ? 1 : 2);
 }
 const winD = n => (n.type === 'touch' || n.type === 'thold') ? T_D : W_D;
@@ -2741,7 +2785,7 @@ function sweepTouch(st, x, y, t) {
 // PERFECT・GREAT の中をずれの大きさで3つに分ける（0 = いちばん内側。PERFECT の 0 が CRITICAL PERFECT）
 function subTier(j, d, kind, n) {
   if (j >= 2 || !Number.isFinite(d)) return 0;
-  d = strictD(d);
+  d = kind === 'slide' || kind === 'touch' ? strictD(d) : strictT(d);
   // タッチは maimai と同じ区切り（早い側は d = 0 にしてあるので CRITICAL PERFECT）
   if (kind === 'touch') { const b = T_SUB[j], ad = Math.max(0, d); return ad <= b[0] ? 0 : ad <= b[1] ? 1 : 2; }
   const sw = kind === 'slide' && n && n.type === 'slide' ? slideWin(n) : null;
@@ -3415,6 +3459,7 @@ async function startPlayInner() {
   stopTrack(false); killBus(bus); bus = makeBus();
   playing = ch;
   applyJudge('wide');
+  tapW = fitNow().w;
   const prac = settings.practice && !kataCur;   // 認識トレーニングは BPM で速さを決めるので、練習の再生速度は使わない
   run = newRun(ch.song, { auto: settings.auto, practice: prac });
   run.rate = prac ? clamp(+settings.prate || .75, .1, 1) : 1;
@@ -3854,6 +3899,7 @@ function timingResult(r) {
     if (nv !== cur) { settings.jofs = nv; saveSettings(); outs(); $('#jofs').value = nv; }
     el.textContent = `叩いたタイミング：${tend} → 判定タイミングを ${fmtMs(nv)} に自動で合わせました`;
   } else el.textContent = `叩いたタイミング：${tend}（判定タイミング ${fmtMs(jofsMs())}）`;
+  if (settings.mmfit !== false && !r.practice) el.textContent += ` ／ この回の幅 早い側 ${tapW[0].toFixed(0)}・遅い側 ${tapW[1].toFixed(0)}ms → 次から ${fitNow().w.map(x => x.toFixed(0)).join('・')}ms`;
   el.hidden = false;
 }
 /* ================= 流しのコーチ =================
@@ -5337,6 +5383,9 @@ function histAdd(r, ch, acc) {
   const prev = getBest(ch.bestKey), full = !split && !r.practice;
   const e = { at: Date.now(), id: ch.id, t: ch.title, l: ch.label, v: danLvTxt(ch), a: Math.round(acc * 1e4) / 1e4, c: [r.cp, r.cnt[0] - r.cp, r.cnt[1], r.cnt[2], r.cnt[3]], f: r.fast, s: r.late };
   if (ch.allBrk) e.k = 1;
+  // 判定を maimai に合わせるための記録：そのときの幅・判定タイミングと、このプレイで合う幅
+  e.w = tapW.map(x => Math.round(x * 10) / 10); e.j = jofsMs();
+  { const q = full && !failed ? fitFromDevs(r.devs, e.v) : null; if (q) e.q = q; }
   if (tags.length) e.g = tags;
   if (full) e.u = 1;
   if (failed) e.x = 1;
@@ -5407,6 +5456,7 @@ function syncForm() {
   $('#nassist').checked = settings.nassist !== false;
   $('#nlv').value = nlvPct(); $('#nsize').value = nsizePct(); $('#nauto').checked = settings.nauto !== false;
   $('#jofs').value = jofsMs(); $('#jauto').checked = settings.jauto !== false;
+  $('#mmfit').checked = settings.mmfit !== false; $('#mmfitTxt').textContent = fitTxt(fitNow());
   $('#hands').checked = settings.hands !== false;
   ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : settings.border ? 'bord' : 'play'))).checked = true;
   $(settings.allBrk ? '#b_all' : '#b_norm').checked = true;
@@ -5508,6 +5558,7 @@ $('#nassist').addEventListener('change', () => { settings.nassist = $('#nassist'
 $('#nlv').addEventListener('input', () => { settings.nlv = +$('#nlv').value; outs(); saveSettings(); });
 $('#nsize').addEventListener('input', () => { settings.nsize = +$('#nsize').value; setSizes(); outs(); saveSettings(); });
 $('#nauto').addEventListener('change', () => { settings.nauto = $('#nauto').checked; saveSettings(); });
+$('#mmfit').addEventListener('change', () => { settings.mmfit = $('#mmfit').checked; saveSettings(); $('#mmfitTxt').textContent = fitTxt(fitNow()); });
 $('#jofs').addEventListener('input', () => { settings.jofs = +$('#jofs').value; outs(); saveSettings(); });
 $('#jauto').addEventListener('change', () => { settings.jauto = $('#jauto').checked; saveSettings(); });
 $('#hands').addEventListener('change', () => { settings.hands = $('#hands').checked; saveSettings(); });
