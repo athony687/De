@@ -482,6 +482,8 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
 .result.show .rank{animation:rkpop .5s cubic-bezier(.2,1.6,.4,1) both .5s}
 @keyframes rkpop{from{transform:scale(2.4);opacity:0}to{transform:none;opacity:1}}
 /* 曲の始まり・終わり */
+.stage.outro.ng{color:#ff4d5e}
+.card.result .rank.ngr{font-size:30px;letter-spacing:0;color:#ff4d5e}
 .stage{position:absolute;left:var(--sx,50%);top:var(--sy,50%);transform:translate(-50%,-50%);z-index:5;pointer-events:none;text-align:center}
 .intro{width:min(calc(var(--sr,300px)*1.15),86vw);border-radius:22px;overflow:hidden;border:4px solid #fff;background:#fff;color:#2a2150;box-shadow:0 0 0 4px var(--c,#9b3fe0);animation:inn var(--dur,1.4s) both}
 .intro em{display:block;padding:8px;font:900 13px/1 var(--display);background:var(--c,#9b3fe0);color:var(--ci,#fff)}
@@ -509,8 +511,8 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
     <div class="hud-song"><strong id="hudTitle">Neon Circuit</strong><span id="hudDiff">BASIC</span></div>
     <button id="pMenuBtn" class="pmenu" type="button" aria-expanded="false" aria-controls="practice" hidden>練習 <b id="pMenuRate">0.75x</b><span class="chev" aria-hidden="true">▾</span></button>
     <div class="hud-life" id="hudLife" hidden><small>LIFE</small><span id="hudLifeN">150</span></div>
-    <div class="hud-vs" id="hudVs" hidden aria-live="off"><small id="hudVsName">VS</small><b><span id="hudVsBot">101.0000</span><i id="hudVsD"></i></b></div>
-    <div class="hud-acc"><span id="hudAcc">101.0000</span><small>%</small></div>
+    <div class="hud-vs" id="hudVs" hidden aria-live="off"><small id="hudVsName">VS</small><b><span id="hudVsBot">4.0000</span><i id="hudVsD"></i></b></div>
+    <div class="hud-acc"><span id="hudAcc">4.0000</span><small>%</small></div>
     <button id="fsBtn" class="icon-btn fs-btn" type="button" aria-label="全画面表示"></button>
   </div>
   <div id="stage"></div>
@@ -544,7 +546,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v196</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v197</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -679,14 +681,14 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
           <li>「＋ simai譜面を追加」から、simai形式の譜面テキスト（maidata.txt も可）を貼り付けて遊べます。音源ファイルは任意で、なければガイド音で再生します。読み込んだ音源はこのブラウザに保存されるので、次からは選び直さなくても遊べます。</li>
           <li>練習モードでは、画面下のバーで好きな位置へ移動、2小節ずつの巻き戻し・早送り、直前のミス地点へ戻る、A〜B区間のくり返し、再生速度の変更（0.1〜1倍）ができます。ミスした位置はバーに赤い線で残ります。音源を使っているときは、スローにすると音程も下がります。</li>
           <li>タップとホールドの判定幅は、maimai の結果と FAST・LATE の出方がそろう幅を直近20プレイから出し、そこからさらに2割せまくします（詳細設定に今の幅が出ます）。PERFECT は 28〜40ms の間で、いつも maimai（±50ms）より厳しめです。CRITICAL PERFECT はその3分の1、GREAT は2倍。その外は ±150ms まで GOOD で、ノーツを取れる範囲は maimai と同じです。スライドは、☆が最後の区間に入る時刻から PERFECT が早い側 194ms・遅い側 214ms（ゆっくりのスライドほど少し広がる）、GREAT が早い側 403ms・遅い側 443ms、それより外は GOOD。スライドは maimai と同じで、矢印の通り道にあるセンサーを順番に触ると、触り終えた区間から矢印が消えます（リングのすぐ外側をなぞってもOK。飛ばせるのは1区間だけ）。ボタンはリングの上だけでなく、内側から画面の端まで、その方向ならどこを押しても反応します。タッチは 0.15秒前から取れて早い側はすべて CRITICAL PERFECT（FAST なし）、遅い側は 0.14秒まで CRITICAL PERFECT・0.18秒まで PERFECT・0.23秒まで GREAT・0.30秒まで GOOD です。指をすべらせて範囲に入れても取れます。</li>
-          <li>採点は maimai でらっくす と同じです。達成率は最大 101%（基本点 100% ＋ BREAKボーナス 1%）。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 100.5%・SSS 100%・SS+ 99.5%・SS 99%・S+ 98%・S 97%・AAA 94%・AA 90%・A 80% から。</li>
+          <li>達成率は 4% が満点です。maimai の達成率から 97% を引いた数字で（maimai の 101% が 4%、97% が 0%）、0% を下回るとマイナスになってクリア失敗です。点の配り方は maimai でらっくす と同じです。重みは TAP・TOUCH 1、HOLD 2、SLIDE 3、BREAK 5 で、BREAK は GREAT・PERFECT がずれの大きさで細かく分かれます。EXノーツは GOOD 以上で CRITICAL PERFECT になります。ランクは SSS+ 3.5%・SSS 3%・SS+ 2.5%・SS 2%・S+ 1%・S 0% から。0% 未満は FAILED です。</li>
           <li>音と譜面がずれて感じたら、詳細設定の「タイミング補正（音）」で調整します（＋にすると譜面が遅れます）。</li>
           <li>ノーツに合わせて叩いているのに GREAT や LATE が多いときは「判定タイミング」です。画面の表示や指の反応の遅れの分をずらします（＋にすると、遅めに叩いてもぴったりの判定）。「自動で合わせる」がオンなら、プレイのたびに自動で調整されます。</li>
           <li>「ライフ」モードは、決めたライフ（300・150・50・10・1）を持って通しでプレイします。GREAT で −2、GOOD で −3、MISS で −5。0になるとその場で終了し、記録は残りません。最後まで残せばクリアです。</li>
           <li>「おまかせで上達（やるだけ）」を押すと、すぐに課題曲を等速で通す → 難しい所でミスした所を 0.8倍から等速まで自動で復習 → もう一度通して確認 → 次の曲、を自動でくり返します。課題曲は、いまのレベル目安の近く（実力どおり・背のび・精度上げを順に）で、苦手な配置が多い曲・前に復習が残った曲から選びます。レベル目安は、等速で通すたびに少しずつ測ります。レベル目安は「その定数の曲で SS（99%）がだいたい取れる」定数です。1回の「今回の実力」は、maimai DX NET の記録（定数ごとの達成率）から作った表で出します（例：14.6 を 99% なら 14.60、14.1 を 100% なら 14.63、14.9 を 97% なら 14.63）。始まりは maimai の記録から出した 14.63 で、最初の5曲（測定中）はそれとの平均、そのあとは1曲ごとに今回の実力へ2割ずつ近づきます。おまかせ以外で遊んだ曲も入ります（練習モード・オート・ライフ0は入りません）。結果画面は6秒で自動で次へ進みます。止めるときは「おまかせを終わる」か曲選択へ。</li>
           <li>通常の通しプレイの結果は、裏で4分割の区間ごとの記録にもなります。区間の自己ベストより良かった区間は、4分割の記録がその結果に書きかわります（リザルトに出ます）。</li>
           <li>「数え方」は、通常・練習・4分割で「達成率」か「マイナス」を選べます。マイナスは0が最高で、GREAT で −2、GOOD で −3、MISS で −5 ずつ減っていき（BREAK だけは達成率の減り方に合わせて重く数えます。BREAK が少ない譜面ほど1個が重く、ふつうの譜面で GREAT −5〜−11・MISS −20 前後です。CRITICAL 以外の PERFECT も少し減ります。曲選択に、その譜面の BREAK 1個ぶんが出ます）、リングの真ん中に出ます（途中で終了はしません）。どの譜面にも SSS+・SSS・SS・S の目安が付きます。プレイ中は、いま入っているいちばん上のランクの目安が真ん中に出ます（SSS+ の中は水色、S まではピンク、S をこえると赤）。目安は GREAT・GOOD・MISS が混ざる想定の数で、通常の通しプレイをするたびに、自分の結果（マイナスと達成率）に合わせて直っていきます。通常では達成率の記録もそのまま残ります。</li>
-          <li>「今週の課題曲」は7曲で、毎週月曜に入れかわります。課題は曲ごとに「達成率 97% 以上」と「ライフ150でクリア」の2つです。</li>
+          <li>「今週の課題曲」は7曲で、毎週月曜に入れかわります。課題は曲ごとに「達成率 0% 以上（クリア）」と「ライフ150でクリア」の2つです。</li>
           <li>「段位道場」は、段位認定（初段〜十段・ライフ900）と真段位（真初段〜真十段・真皆伝・裏皆伝）の22コースです。決まった4曲を続けて遊び、4曲で共通のライフ（GREAT −2・GOOD −3・MISS −5）を最後まで残せば合格。1曲クリアするごとにライフが少し回復します。段位認定は0になっても最後まで続き、真段位は十段に合格すると挑戦できます。合格したいちばん上の段位が、曲選択に出ます。</li>
           <li>上の「RATE」は、自己ベストから出したレートです（上位50曲の合計。押すと内わけが見られます）。FULL COMBO・ALL PERFECT を取った曲には、カードに FC・AP の印が付きます。</li>
           <li>「プレイ履歴」には、最後まで遊んだ曲が新しい順に500件まで残ります（日時・達成率・ランク・判定の内わけ・FAST / LATE）。ライフ・達成率モードで途中終了した回、練習、4分割の区間も入ります。行を押すとその曲が選ばれます。履歴はこのブラウザの中だけに保存されます。</li>
@@ -779,7 +781,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="rateOv" class="overlay center" hidden aria-label="レート">
     <div class="card dan">
       <h2>レート <span id="rateBig"></span></h2>
-      <p class="lead">1曲ごとの点数（譜面のレベル × 達成率 × ランクごとの倍率。達成率は 100.5% まで）の、上から50曲の合計です。計算のしかたは maimai でらっくす と同じ形ですが、新曲と旧曲を分けないので、本家のレートとは一致しません。全BREAK の記録は入りません。</p>
+      <p class="lead">1曲ごとの点数（譜面のレベル × 達成率 × ランクごとの倍率。達成率は 3.5% まで。計算には 97% を足した数字を使います）の、上から50曲の合計です。計算のしかたは maimai でらっくす と同じ形ですが、新曲と旧曲を分けないので、本家のレートとは一致しません。全BREAK の記録は入りません。</p>
       <div class="dan-list" id="rateList"></div>
       <button type="button" class="ghost" id="rateClose">閉じる</button>
     </div>
@@ -3215,7 +3217,7 @@ function drawCenter(now, pf) {
     g.fillText('READY', cx, cy);
     g.globalAlpha = 1;
   }
-  // 真ん中は COMBO ではなく達成率（maimai でらっくす と同じく 101% から減っていく表示）
+  // 真ん中は COMBO ではなく達成率（maimai でらっくす と同じく 101% から減っていく。v197 からは 4% 満点で、0% を切るとマイナス）
   const rd = !r.demo && !r.seeked && now < 1.4;
   if (!r.demo && r.vs) {
     // オトモダチ対戦：真ん中は相手との差だけ（達成率の 100% などは出さない。勝っていれば水色の＋、負けていれば赤の−）
@@ -3232,7 +3234,7 @@ function drawCenter(now, pf) {
   }
   if (!r.demo && !r.vs) {
     // ライフのときは、達成率のかわりに残りライフを真ん中に出す（達成率は右上に出ている）
-    const mn = r.minus, lf = r.life || mn, t = mn ? minusTxt(mn.cur) : lf ? String(lf.cur) : fmtAcc(Math.max(0, achieve(r, true))), unit = lf ? '' : '%';
+    const mn = r.minus, lf = r.life || mn, t = mn ? minusTxt(mn.cur) : lf ? String(lf.cur) : fmtAcc(achieve(r, true)), unit = lf ? '' : '%';
     g.save(); g.translate(cx, cy - R * .02);
     g.globalAlpha = .5 * (rd ? clamp(now - .9, 0, .5) / .5 : 1);   // ノーツより目立たないように薄め
     if (g.globalAlpha > 0) {
@@ -3241,14 +3243,14 @@ function drawCenter(now, pf) {
       g.font = `800 ${sm}px ${DISP}`; const w2 = g.measureText(unit).width;
       const x0 = -(w1 + w2 + R * .008) / 2;
       const lg = g.createLinearGradient(0, -R * .06, 0, R * .06);
-      lg.addColorStop(0, '#ffffff'); lg.addColorStop(1, lf ? (mn ? (!mn.cur ? '#ffc53d' : mn.cur <= (sssGuideN(r.units) || 0) ? '#3fd6ff' : guideNow(rankGuidesN(r.units), mn.cur) ? '#ff8cc6' : '#ff4d5e') : lf.cur <= Math.max(5, lf.max * .2) ? '#ff4d5e' : '#3fd6ff') : r.cnt[3] === 0 ? '#ffc53d' : '#ff8cc6');
+      lg.addColorStop(0, '#ffffff'); lg.addColorStop(1, lf ? (mn ? (!mn.cur ? '#ffc53d' : mn.cur <= (sssGuideN(r.units) || 0) ? '#3fd6ff' : guideNow(rankGuidesN(r.units), mn.cur) ? '#ff8cc6' : '#ff4d5e') : lf.cur <= Math.max(5, lf.max * .2) ? '#ff4d5e' : '#3fd6ff') : !isClear(achieve(r, true)) ? '#ff4d5e' : r.cnt[3] === 0 ? '#ffc53d' : '#ff8cc6');
       g.textAlign = 'left'; g.fillStyle = lg;
       g.font = `900 ${big}px ${DISP}`; g.fillText(t, x0, 0);
       g.font = `800 ${sm}px ${DISP}`; g.fillText(unit, x0 + w1 + R * .008, R * .02);
       g.textAlign = 'center';
       g.font = `800 ${Math.round(R * .04)}px ${BODY}`; g.fillStyle = 'rgba(245,240,255,.7)';
       { const gs = mn ? rankGuidesN(r.units) : null, gn = gs ? guideNow(gs, mn.cur) : null;
-        if (!r.vs) g.fillText(gn ? `${gn[0]} 目安 ${minusTxt(gn[1])}` : gs ? 'S 目安をこえた' : lf ? 'LIFE' : 'ACHIEVEMENT', 0, lf ? R * .125 : R * .1); }
+        if (!r.vs) g.fillText(gn ? `${gn[0]} 目安 ${minusTxt(gn[1])}` : gs ? 'S 目安をこえた' : lf ? 'LIFE' : isClear(achieve(r, true)) ? 'ACHIEVEMENT' : 'クリア失敗ライン', 0, lf ? R * .125 : R * .1); }
     }
     g.restore();   // v184：v180 でこの restore が消えていて、通常プレイのノーツが右下へずれて描かれていた
   }
@@ -3706,11 +3708,18 @@ pTrack.addEventListener('pointerup', e => {
 pTrack.addEventListener('pointercancel', e => { if (e.pointerId === seekPid) { seekPid = null; seeking = false; } });
 // ランクは maimai でらっくす と同じ区切り
 const RANKS = [[100.5, 'SSS+', 'r-s'], [100, 'SSS', 'r-s'], [99.5, 'SS+', 'r-s'], [99, 'SS', 'r-s'], [98, 'S+', 'r-s'], [97, 'S', 'r-s'],
-  [94, 'AAA', 'r-a'], [90, 'AA', 'r-a'], [80, 'A', 'r-a'], [75, 'BBB', 'r-b'], [70, 'BB', 'r-b'], [60, 'B', 'r-b'], [50, 'C', 'r-c'], [-1, 'D', 'r-d']];
+  [-1, 'FAILED', 'r-d']];
 const rankOf = acc => { const x = RANKS.find(k => acc >= k[0] - 1e-9); return [x[1], x[2]]; };
 // でらっくスコアの星：最大値に対して 85% ✦1・90% ✦2・93% ✦3・95% ✦4・97% ✦5
 const dxStars = (v, max) => { const p = max ? v / max : 0; return p >= .97 ? 5 : p >= .95 ? 4 : p >= .93 ? 3 : p >= .9 ? 2 : p >= .85 ? 1 : 0; };
-const fmtAcc = a => (Math.floor(a * 10000 + 1e-6) / 10000).toFixed(4);
+/* 達成率の見せ方（v197）：4% 満点。中の計算と保存はこれまでの 0〜101% のままにして、表示だけ CLEAR_ACC（97%）を引く。
+   101% → 4.0000%、97% → 0.0000%。97% を下回るとマイナスになり、クリア失敗 */
+const CLEAR_ACC = 97;
+const isClear = acc => acc >= CLEAR_ACC - 1e-9;
+const signed = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const fmtAcc = a => signed((Math.floor(a * 10000 + 1e-6) - CLEAR_ACC * 10000) / 10000, 4);
+const fmtAcc2 = a => signed((Math.floor(a * 100 + 1e-6) - CLEAR_ACC * 100) / 100, 2);
+const fmtThr = v => String(Math.round((v - CLEAR_ACC) * 10) / 10);   // 100.5 → 3.5 など、区切りの数字
 function finish() {
   const r = run; if (r.over) return;
   r.over = true;
@@ -3729,7 +3738,7 @@ function showResult(r) {
   $('#resSong').textContent = ch.title; $('#resLv').textContent = `${ch.label} ${danLvTxt(ch)}`; paintDiff($('#resHead'), ch.label);
   $('#resTypes').innerHTML = [['tap', 'TAP'], ['hold', 'HOLD'], ['slide', 'SLIDE'], ['touch', 'TOUCH'], ['break', 'BREAK']].map(([k, t]) => `<tr><th>${t}</th>${(r.tc[k] || [0, 0, 0, 0, 0]).map(v => `<td${v ? '' : ' class="z"'}>${v}</td>`).join('')}</tr>`).join('');
   $('#resRateRow').hidden = true;
-  const rEl = $('#resRank'); rEl.textContent = rk; rEl.className = 'rank ' + cls + (rk.length > 2 ? ' long' : '');
+  const rEl = $('#resRank'); rEl.textContent = rk; rEl.className = 'rank ' + cls + (rk.length > 2 ? ' long' : '') + (rk === 'FAILED' ? ' ngr' : '');
   $('#resAcc').textContent = fmtAcc(acc) + '%';
   const b = $('#resBadge');
   if (r.coach) { b.textContent = 'コーチ練習' + (rateUI() ? ' ' + r.rate.toFixed(2).replace(/0$/, '') + 'x' : ''); b.className = 'badge auto'; b.hidden = false; }
@@ -3738,6 +3747,7 @@ function showResult(r) {
   else if (r.practice) { b.textContent = 'PRACTICE ' + r.rate.toFixed(2).replace(/0$/, '') + 'x'; b.className = 'badge auto'; b.hidden = false; }
   else if (r.auto) { b.textContent = 'AUTO PLAY'; b.className = 'badge auto'; b.hidden = false; }
   else if ((r.life && r.life.failed) || (r.bord && r.bord.failed)) { b.textContent = 'FAILED'; b.className = 'badge fail'; b.hidden = false; }
+  else if (accFail(r, acc)) { b.textContent = 'クリア失敗'; b.className = 'badge fail'; b.hidden = false; }
   else if (r.cp === r.units) { b.textContent = 'ALL PERFECT+'; b.className = 'badge'; b.hidden = false; }
   else if (r.cnt[0] === r.units) { b.textContent = 'ALL PERFECT'; b.className = 'badge'; b.hidden = false; }
   else if (r.cnt[2] + r.cnt[3] === 0) { b.textContent = 'FULL COMBO+'; b.className = 'badge fc'; b.hidden = false; }
@@ -3752,13 +3762,13 @@ function showResult(r) {
   if (r.practice) msg = r.misses.length ? `練習モードの結果は記録されません（この回のミス ${r.cnt[3]} 個）` : '練習モードの結果は記録されません';
   else if (r.auto) msg = 'オートプレイの結果は記録されません';
   else if (r.kata) msg = kataResult(r);
-  else if (r.bord && r.bord.failed) msg = `${r.bord.thr}%（${bordName(r.bord.thr)}）に届かなくなったので、この回の記録は残りません`;
+  else if (r.bord && r.bord.failed) msg = `${fmtThr(r.bord.thr)}%（${bordName(r.bord.thr)}）に届かなくなったので、この回の記録は残りません`;
   else if (r.life && r.life.failed) msg = r.life.dan ? 'ライフが0になりました' : 'ライフが0になったので、この回の記録は残りません';
   else {
     if (!r.drill && !r.coach) fcAdd(ch.bestKey, fcOf(r.cp, r.cnt[0] - r.cp, r.cnt[1], r.cnt[2], r.cnt[3]));
     const prev = getBest(ch.bestKey);
-    if (!prev || acc > prev.acc) { setBest(ch.bestKey, { acc, rank: rk }); const v = rateSum(rateBest()); $('#resRate').textContent = `${v.toLocaleString('en-US')}${v > rate0 ? `（+${v - rate0}）` : ''}`; $('#resRateRow').hidden = !!ch.allBrk; msg = prev ? `自己ベスト更新（前回 ${fmtAcc(prev.acc)}%）` : '初クリア！記録を保存しました'; }
-    else msg = `自己ベスト ${fmtAcc(prev.acc)}%（${prev.rank}）`;
+    if (!prev || acc > prev.acc) { setBest(ch.bestKey, { acc, rank: rk }); const v = rateSum(rateBest()); $('#resRate').textContent = `${v.toLocaleString('en-US')}${v > rate0 ? `（+${v - rate0}）` : ''}`; $('#resRateRow').hidden = !!ch.allBrk; msg = prev ? `自己ベスト更新（前回 ${fmtAcc(prev.acc)}%）` : accFail(r, acc) ? '記録を保存しました' : '初クリア！記録を保存しました'; }
+    else msg = `自己ベスト ${fmtAcc(prev.acc)}%（${rankOf(prev.acc)[0]}）`;
     // レベル目安を少しずつ測る（おまかせの確認の通しは、復習した直後なので入れない）
     lastRate = !r.drill && !r.coach && !(omk && omk.step === 'check') ? rateAdd(ch.bestKey, acc) : null;
     if (lastRate && !omk) msg += ` ／ ${rateMsg(lastRate)}`;
@@ -3769,6 +3779,7 @@ function showResult(r) {
       if (!ch.allBrk && !isBrkId(ch.id) && (r.rate == null || Math.abs(r.rate - 1) < 1e-6)) vsLearn(r, ch.id);   // オトモダチ対戦のボットが、あなたのミスのしかたをまねるために覚える
     }
   }
+  if (accFail(r, acc) && !(r.bord && r.bord.failed)) msg = `クリア失敗：0% まで あと ${(Math.ceil((CLEAR_ACC - acc) * 1e4 - 1e-6) / 1e4).toFixed(4)}%\n` + msg;
   $('#resBest').textContent = msg;
   lifeResult(r, ch, acc);
   lastLog = makeLog(r, ch); logBtn.hidden = !lastLog;
@@ -3837,7 +3848,7 @@ function shareImage(r, ch, acc, rk, badge) {
   }
   const cls = rankOf(acc)[1];
   g.textAlign = 'center'; g.fillStyle = RANK_COL[cls] || '#f5f0ff';
-  g.font = `900 ${rk.length > 2 ? 96 : 130}px ${F}`; g.fillText(rk, 960, 360);
+  g.font = `900 ${rk.length > 4 ? 72 : rk.length > 2 ? 96 : 130}px ${F}`; g.fillText(rk, 960, 360);
   g.textAlign = 'left';
   g.fillStyle = '#b9b0d8'; g.font = `700 26px ${F}`; g.fillText('waiwai', 64, 86);
   g.fillStyle = '#f5f0ff'; g.font = `800 44px ${F}`;
@@ -4357,12 +4368,12 @@ function coachNext(r) {
 }
 let hudAccTxt = '', hudLifeTxt = '', hudVsTxt = '';
 function hud(now) {
-  const r = run, t = fmtAcc(Math.max(0, achieve(r, true)));
+  const r = run, t = fmtAcc(achieve(r, true));
   if (t !== hudAccTxt) { hudAcc.textContent = t; hudAccTxt = t; }
   if (r.vs && !$('#hudVs').hidden) {   // オトモダチ対戦：この時刻までの相手の達成率と、自分との差（v179 から真ん中に出すので、ふだんは使わない）
-    const b = vsBotAt(r.vs.g, now), d = Math.floor(achieve(r, true) * 100 + 1e-6) - Math.floor(b * 100 + 1e-6), vt = fmtAcc(Math.max(0, b)) + '|' + d;
+    const b = vsBotAt(r.vs.g, now), d = Math.floor(achieve(r, true) * 100 + 1e-6) - Math.floor(b * 100 + 1e-6), vt = fmtAcc(b) + '|' + d;
     if (vt !== hudVsTxt) {
-      hudVsTxt = vt; $('#hudVsBot').textContent = fmtAcc(Math.max(0, b));
+      hudVsTxt = vt; $('#hudVsBot').textContent = fmtAcc(b);
       const di = $('#hudVsD'); di.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + (Math.abs(d) / 100).toFixed(2); di.className = d > 0 ? 'up' : d < 0 ? 'dn' : '';
     }
   }
@@ -4534,15 +4545,17 @@ function showIntro(ch, sec) {
   paintDiff(stageEl.firstChild, ch.label);
   const el = stageEl.firstChild; setTimeout(() => el.remove(), sec * 1000);
 }
+// 達成率が 0%（中の 97%）に届かなかったらクリア失敗。ライフ・段位・対戦・練習は、それぞれの勝ち負けで決まるので入れない
+const accFail = (r, acc) => !isClear(acc) && !r.auto && !r.demo && !r.practice && !r.kata && !r.drill && !r.coach && !r.life && !r.vs;
 function showOutro(r) {
-  const f = fcOf(r.cp, r.cnt[0] - r.cp, r.cnt[1], r.cnt[2], r.cnt[3]), t = ['', 'FULL COMBO', 'FULL COMBO +', 'ALL PERFECT', 'ALL PERFECT +'][f] || (achieve(r, false) >= 80 ? 'CLEAR!' : 'FINISH');
-  stagePos(); stageEl.innerHTML = `<div class="stage outro${f > 2 ? ' ap' : f ? ' fc' : ''}"${f ? ' style="font-size:calc(var(--sr)*.19)"' : ''}>${t}</div>`;
+  const ng = accFail(r, achieve(r, false)), f = ng ? 0 : fcOf(r.cp, r.cnt[0] - r.cp, r.cnt[1], r.cnt[2], r.cnt[3]), t = ng ? 'FAILED' : ['', 'FULL COMBO', 'FULL COMBO +', 'ALL PERFECT', 'ALL PERFECT +'][f] || 'CLEAR!';
+  stagePos(); stageEl.innerHTML = `<div class="stage outro${ng ? ' ng' : f > 2 ? ' ap' : f ? ' fc' : ''}"${f ? ' style="font-size:calc(var(--sr)*.19)"' : ''}>${t}</div>`;
 }
 function pbHtml(id) {
   const b = getBest(listKey(id));
   if (!b) return '<span class="mybest none">—</span>';
   const [rk, cls] = rankOf(b.acc);
-  return `<span class="mybest" aria-label="自己ベスト ${fmtAcc(b.acc)}%"><b class="rank ${cls}">${rk}</b><span>${(Math.floor(b.acc * 100 + 1e-6) / 100).toFixed(2)}%</span></span>`;
+  return `<span class="mybest" aria-label="自己ベスト ${fmtAcc(b.acc)}%"><b class="rank ${cls}">${rk}</b><span>${fmtAcc2(b.acc)}%</span></span>`;
 }
 function renderSongs() {
   const rows = ROWS = rowsData();
@@ -4673,7 +4686,7 @@ function setBordRec(k, v) { try { localStorage.setItem('waiwai:bord:' + k, JSON.
 function bordFail(r) {
   r.over = true; r.bord.failed = true; r.bord.prog = r.units ? r.jn / r.units : 0;
   stopTrack(true);
-  toast(`${r.bord.thr}%（${bordName(r.bord.thr)}）に届かなくなりました`);
+  toast(`${fmtThr(r.bord.thr)}%（${bordName(r.bord.thr)}）に届かなくなりました`);
   setTimeout(() => { if (run === r && mode === 'play') showResult(r); }, 900);
 }
 // 数え方「マイナス」：0が最高で、GREAT −2・GOOD −3・MISS −5 ずつ減っていく（BREAK は重み付け。下の brkMinus）。通常・練習・4分割で選べる
@@ -4728,7 +4741,7 @@ function updLifeField() {
   if (bo) {
     const ch = currentChart(), rec = ch ? getBordRec(ch.bestKey) : {}, cur = bordN();
     $('#bordSegs').innerHTML = BORD_OPTS.map(([v, nm], k) =>
-      `<input type="radio" name="bordn" id="bd${k}" value="${v}"${v === cur ? ' checked' : ''}><label for="bd${k}">${nm}<small>${v}%</small><small>${rec[v] != null ? 'クリア ' + fmtAcc(rec[v]) + '%' : '未クリア'}</small></label>`).join('');
+      `<input type="radio" name="bordn" id="bd${k}" value="${v}"${v === cur ? ' checked' : ''}><label for="bd${k}">${nm}<small>${fmtThr(v)}%</small><small>${rec[v] != null ? 'クリア ' + fmtAcc(rec[v]) + '%' : '未クリア'}</small></label>`).join('');
   }
   { const mg = $('#minusGuide'), gs = !on && minusOn() ? rankGuides(currentChart()) : null;
     mg.hidden = !gs; if (gs) mg.textContent = `この譜面の目安：${guideLine(gs)}` + brkInfo(currentChart()); }
@@ -4781,7 +4794,7 @@ function lifeResult(r, ch, acc) {
   }
   if (r.bord) {
     el.hidden = false;
-    const nm = `${bordName(r.bord.thr)}（${r.bord.thr}%）`;
+    const nm = `${bordName(r.bord.thr)}（${fmtThr(r.bord.thr)}%）`;
     if (r.bord.failed) el.textContent = `達成率 ${nm}：失敗（曲の ${Math.floor(r.bord.prog * 100)}% まで）`;
     else {
       const rec = getBordRec(ch.bestKey), prev = rec[r.bord.thr];
@@ -4834,12 +4847,12 @@ function weeklyRecord(ch, acc, r) {
   if (rc.acc == null || acc > rc.acc) rc.acc = acc;
   if (r.life && !r.life.failed && r.life.max <= WEEKLY_LIFE && (rc.life == null || r.life.cur > rc.life)) rc.life = r.life.cur;
   const [ok1, ok2] = wkOk(rc), n = wkCount(st), all = st.charts.length * 2;
-  if (ok1 && !had1) out.push(`達成率 ${WEEKLY_ACC}% 以上`);
+  if (ok1 && !had1) out.push(`達成率 ${fmtThr(WEEKLY_ACC)}% 以上`);
   if (ok2 && !had2) out.push(`ライフ${WEEKLY_LIFE}でクリア`);
   if (n >= all && !st.counted) { st.counted = true; st.done = (+st.done || 0) + 1; }
   saveWeekly(st);
   if (out.length) return `今週の課題 達成！：${out.join('・')}（${n}/${all}${n >= all ? '・今週はコンプリート' : ''}）`;
-  return ok1 && ok2 ? '' : `今週の課題曲：${ok1 ? '' : `達成率 ${WEEKLY_ACC}% まで あと ${fmtAcc(WEEKLY_ACC - Math.min(acc, WEEKLY_ACC))}%`}${!ok1 && !ok2 ? ' ／ ' : ''}${ok2 ? '' : `ライフ${WEEKLY_LIFE}は未クリア`}`;
+  return ok1 && ok2 ? '' : `今週の課題曲：${ok1 ? '' : `達成率 ${fmtThr(WEEKLY_ACC)}% まで あと ${(WEEKLY_ACC - Math.min(acc, WEEKLY_ACC)).toFixed(4)}%`}${!ok1 && !ok2 ? ' ／ ' : ''}${ok2 ? '' : `ライフ${WEEKLY_LIFE}は未クリア`}`;
 }
 function renderWeekly() {
   const box = $('#weeklyBox'), { st, left } = getWeekly();
@@ -4851,7 +4864,7 @@ function renderWeekly() {
     const bd = BUNDLED.find(b => b.id === id), rc = st.rec[id], [ok1, ok2] = wkOk(rc);
     return `<div class="wk-row${ok1 && ok2 ? ' ok' : ''}">
       <span class="wk-n"><b>${esc(bd.title)}</b><small>${esc(bd.label)} ${esc(bd.lv)}${rc && rc.acc != null ? ' · ' + fmtAcc(rc.acc) + '%' : ''}${ok2 ? ' · 残り' + rc.life : ''}</small></span>
-      <button type="button" data-wk="acc" data-id="${esc(id)}"${ok1 ? ' class="ok"' : ''} aria-label="${esc(bd.title)} 達成率${WEEKLY_ACC}%以上">${ok1 ? '✓ ' : ''}${WEEKLY_ACC}%</button>
+      <button type="button" data-wk="acc" data-id="${esc(id)}"${ok1 ? ' class="ok"' : ''} aria-label="${esc(bd.title)} 達成率${fmtThr(WEEKLY_ACC)}%以上">${ok1 ? '✓ ' : ''}${fmtThr(WEEKLY_ACC)}%以上</button>
       <button type="button" data-wk="life" data-id="${esc(id)}"${ok2 ? ' class="ok"' : ''} aria-label="${esc(bd.title)} ライフ${WEEKLY_LIFE}でクリア">${ok2 ? '✓ ' : ''}ライフ${WEEKLY_LIFE}</button>
     </div>`;
   }).join('') + '</div>';
@@ -5404,7 +5417,7 @@ function renderHist() {
   const F = a.reduce((n, e) => n + e.f, 0), L = a.reduce((n, e) => n + e.s, 0);
   $('#histSum').textContent = a.length ? `${a.length}プレイ · FAST ${F} / LATE ${L}` : '';
   $('#histList').innerHTML = a.slice(0, histN).map(e => `<button type="button" class="hist-row" data-hid="${esc(e.id)}" data-hk="${e.k ? 1 : 0}">
-      <span class="hd">${histDate(e.at)}${(e.g || []).map(g => `<span class="htag">${esc(g)}</span>`).join('')}${e.x ? '<span class="htag ng">途中終了</span>' : ''}${e.b ? '<span class="htag nb">自己ベスト</span>' : ''}</span><span class="hd hr">${esc(e.l)} ${esc(e.v)}</span>
+      <span class="hd">${histDate(e.at)}${(e.g || []).map(g => `<span class="htag">${esc(/^(100\.5|100|99\.5|99|98|97)%$/.test(g) ? fmtThr(parseFloat(g)) + '%' : g)}</span>`).join('')}${e.x ? '<span class="htag ng">途中終了</span>' : ''}${e.b ? '<span class="htag nb">自己ベスト</span>' : ''}</span><span class="hd hr">${esc(e.l)} ${esc(e.v)}</span>
       <span class="ht">${esc(e.t)}</span><span class="ha">${e.x ? '' : `<em>${esc(rankOf(e.a)[0])}</em>`}${fmtAcc(e.a)}%</span>
       <span class="hj">CP ${e.c[0]} · P ${e.c[1]} · GREAT ${e.c[2]} · GOOD ${e.c[3]} · MISS ${e.c[4]}</span><span class="hj hr">FAST ${e.f} / LATE ${e.s}</span>
     </button>`).join('') || `<p class="vs-sub">${all.length ? 'あてはまる履歴がありません' : 'まだ履歴がありません。曲を最後まで遊ぶと、ここに残ります'}</p>`;
@@ -5448,7 +5461,7 @@ function outs() {
 }
 function bestLine() {
   const ch = currentChart(), b = getBest(ch.bestKey);
-  $('#bestTxt').textContent = b ? `${ch.title} ${ch.label} 自己ベスト ${fmtAcc(b.acc)}%（${b.rank}）` : `${ch.title} ${ch.label} はまだ記録がありません`;
+  $('#bestTxt').textContent = b ? `${ch.title} ${ch.label} 自己ベスト ${fmtAcc(b.acc)}%（${rankOf(b.acc)[0]}）` : `${ch.title} ${ch.label} はまだ記録がありません`;
   updLifeField();
 }
 function syncForm() {
@@ -6291,7 +6304,7 @@ function rateAdd(id, acc) {
 function rateMsg(x) {
   if (!x) return '';
   const dd = x.old == null ? 0 : Math.round(x.v * 100) - Math.round(x.old * 100), d = x.old == null ? '' : `（${dd >= 0 ? '+' : '−'}${(Math.abs(dd) / 100).toFixed(2)}）`;
-  return `今回の実力 ${omkFix(x.perf)}（Lv.${x.lv.toFixed(1)} を ${x.acc.toFixed(2)}%）→ レベル目安 ${x.old == null ? '' : omkFix(x.old) + ' → '}${omkFix(x.v)}${d}`;
+  return `今回の実力 ${omkFix(x.perf)}（Lv.${x.lv.toFixed(1)} を ${fmtAcc2(x.acc)}%）→ レベル目安 ${x.old == null ? '' : omkFix(x.old) + ' → '}${omkFix(x.v)}${d}`;
 }
 function omkLevel(st) { return rateLoad().v; }
 function omkProg(st) {
