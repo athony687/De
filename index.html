@@ -546,7 +546,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v198</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v199</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -635,6 +635,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
       </div>
       <label class="check" for="auto"><input type="checkbox" id="auto">オートプレイでお手本を見る</label>
       <label class="check" for="hands"><input type="checkbox" id="hands" checked><span>運指ガイド <small>ノーツに「左・右」（取る手）を出す</small></span></label>
+      <label class="check" for="runln"><input type="checkbox" id="runln" checked><span>流し・回転を線でつなぐ <small>叩く順番が線で分かる。「左・右」は最初の1つだけに出す</small></span></label>
       <button type="submit" class="play" id="playBtn">PLAY</button>
       <button type="button" class="play" id="omkBtn">おまかせで上達（やるだけ）</button>
       <p class="best" id="omkTxt"></p>
@@ -1600,7 +1601,7 @@ function buildSong(ex) {
 }
 
 /* ================= charts registry ================= */
-const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, answer: true, amode: 'on', avol: 100, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
+const settings = { chart: 'b:basic', nspd: 7, ofs: 0, auto: false, guide: true, answer: true, amode: 'on', avol: 100, practice: false, prate: .75, judge: 'wide', nagashi: true, nassist: false, nlv: 100, nauto: true, jofs: 0, jauto: false, hands: true, runln: true, nsize: 115, sort: 'lv', sortDesc: false, life: false, lifeN: 150 };
 // ノーツ速度 → ノーツが出てからリングに届くまでの秒数（7.0 で約 0.46 秒）
 const approachOf = v => 3.2 / clamp(+v || 7, 1, 10);
 let SONGS = null, IMPORTS = [];
@@ -2435,7 +2436,10 @@ function newRun(song, opt) {
   const nxt = new Array(8).fill(Infinity);
   for (const n of notes.filter(isHead).sort((a, b) => b.t - a.t)) { n.gapSame = nxt[n.lane] - n.t; nxt[n.lane] = n.t; }
   const tips = assignHands(notes);
-  return { notes, tips, first: 0, mus: song.mus || [], ei: 0, endT: song.endT, units: song.units, app: approachOf(settings.nspd),
+  // 流し・回転のまとまり（終点のホールドもふくむ）。順番の線を引くのに使う
+  const rm = new Map(), runs = [];
+  for (const n of notes) if (n.runT0 != null && (n.sw || n.rot || n.runEnd)) { if (!rm.has(n.runT0)) { const a = []; rm.set(n.runT0, a); runs.push(a); } const a = rm.get(n.runT0); n.runI = a.length; a.push(n); }
+  return { notes, tips, runs, first: 0, mus: song.mus || [], ei: 0, endT: song.endT, units: song.units, app: approachOf(settings.nspd),
     beat: 60 / (song.bpm || 150), demo: !!opt.demo, auto: !!opt.auto, guide: false,
     practice: !!opt.practice, rate: 1, base: 0, acBase: 0, startPos: 0, loopA: null, loopB: null, misses: [],
     cnt: [0, 0, 0, 0], tc: {}, got: 0, jn: 0, gotW: 0, bonus: 0, bjn: 0, cp: 0, dx: 0, combo: 0, maxc: 0, fast: 0, late: 0,
@@ -2965,6 +2969,38 @@ function brkSweep(x, y, r, w) {
   g.beginPath(); g.arc(x, y, r, a, a + 1); g.lineCap = 'round';
   g.lineWidth = w; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke(); g.lineCap = 'butt';
 }
+// 出てきたばかりのノーツは少し小さくして、中心の近くで重ならないようにする（半分まで進んだら元の大きさ）
+const growOf = ph => ph < 0 ? 1 : .7 + .3 * clamp(ph / .5, 0, 1);
+const runLnOn = () => settings.runln !== false && run && !run.demo;
+// 流し・回転の途中のノーツには「左・右」を出さない（線と最初の1つで分かるので、数を減らして見やすくする）
+const handOf = n => n.runI > 0 && runLnOn() ? null : n.hand;
+// 流し・回転を、叩く順に細い線でつなぐ
+function drawRunLines(now, A) {
+  if (!runLnOn()) return;
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  for (const a of run.runs) {
+    if (a[a.length - 1].t < now) continue;
+    if (a[0].t > now + A) break;
+    g.beginPath();
+    for (let i = 0; i + 1 < a.length; i++) {
+      const p = a[i], q = a[i + 1];
+      if (p.fin || p.hh || q.fin || q.hh) continue;
+      const f0 = clamp(1 - (p.t - now) / A, 0, 1), f1 = Math.min(1 - (q.t - now) / A, 1);
+      if (f1 < 0) break;
+      const a0 = laneAng(p.lane), da = (mod8(q.lane - p.lane + 4) - 4) * Q, r0 = R0 + (R - R0) * f0, r1 = R0 + (R - R0) * f1;
+      // ノーツの中には線を入れない（両端をノーツの大きさぶん切る）
+      const len = Math.max(1, Math.hypot(r1 - r0, Math.abs(da) * (r0 + r1) / 2)), u0 = NS * 1.15 * growOf(f0) / len, u1 = 1 - NS * 1.15 * growOf(f1) / len;
+      if (u1 <= u0) continue;
+      for (let k = 0; k <= 6; k++) {
+        const u = u0 + (u1 - u0) * k / 6, r = r0 + (r1 - r0) * u, b = a0 + da * u, x = cx + Math.cos(b) * r, y = cy + Math.sin(b) * r;
+        k ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+    }
+    g.lineWidth = NS * .34; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+    g.lineWidth = NS * .16; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
+  }
+  g.lineCap = 'butt';
+}
 function drawTap(x, y, s, c, al, exn) {
   g.globalAlpha = al;
   const brk = isBrkC(c);
@@ -3038,7 +3074,7 @@ function drawHold(n, now, pf) {
   const A = run.app, ph = 1 - (n.t - now) / A;
   if (ph < -.25) return;
   let s = 1, rh;
-  if (ph < 0) { s = (ph + .25) / .25; rh = R0; } else rh = R0 + (R - R0) * Math.min(ph, 1);
+  if (ph < 0) { s = (ph + .25) / .25; rh = R0; } else { rh = R0 + (R - R0) * Math.min(ph, 1); s = growOf(ph); }
   const pt = 1 - (n.t + n.dur - now) / A;
   const rt = Math.min(rh, pt <= 0 ? R0 : R0 + (R - R0) * Math.min(pt, 1));
   const al = (!n.hh && now > n.t) ? Math.max(0, 1 - (now - n.t) / W_D) : 1;
@@ -3073,15 +3109,17 @@ function drawHold(n, now, pf) {
     }
   }
   g.globalAlpha = 1;
-  if (!n.hh) { const a = laneAng(n.lane); drawHand(cx + Math.cos(a) * rh, cy + Math.sin(a) * rh, NS * .44 * s, n.hand, al); }
+  if (!n.hh) { const a = laneAng(n.lane); drawHand(cx + Math.cos(a) * rh, cy + Math.sin(a) * rh, NS * .44 * s, handOf(n), al); }
 }
 const CHEV = [[-.42, -.66], [-.04, -.66], [.42, 0], [-.04, .66], [-.42, .66], [.02, 0]];
-function drawSlidePath(n, now, pf) {
+function drawSlidePath(n, now, pf, act) {
   const A = run.app, ph = 1 - (n.t - now) / A;
   if (ph < -.25) return;
   const c = colOf(n);
   // 本家と同じく、☆が動き出すまでは薄め、動き出したらはっきり出す
   let al = now < n.t ? clamp((ph + .25) / 1.25, 0, 1) * .8 : now < n.s0 ? .9 : 1;
+  // ほかのスライドをなぞっている間は、次のスライドを控えめにして、今なぞるものを目立たせる（急に変わらないよう少しずつ）
+  { const to = n.t > act + .01 ? .6 : 1; n.dimA = n.dimA == null ? to : n.dimA + (to - n.dimA) * .15; al *= n.dimA; }
   const s = NS * .95, hc = handsOn() && n.hand ? HAND_COL[n.hand] : null;
   g.globalAlpha = al; g.lineJoin = 'round';
   for (const ch of n.chev) {
@@ -3093,7 +3131,7 @@ function drawSlidePath(n, now, pf) {
     g.closePath();
     g.lineWidth = s * .3; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
     g.fillStyle = c.main; g.fill();
-    g.lineWidth = Math.max(1, s * (hc ? .14 : .09)); g.strokeStyle = hc || '#fff'; g.stroke();
+    g.lineWidth = Math.max(1, s * .1); g.strokeStyle = '#fff'; g.stroke();
   }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.globalAlpha = 1;
@@ -3190,8 +3228,8 @@ function drawEachLines(now, notes, i0, i1, A) {
     const ph = 1 - (t - now) / A;
     if (ph < -.25) continue;
     let r, s = 1;
-    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else r = R0 + (R - R0) * Math.min(ph, 1);
-    const al = (now > t ? Math.max(0, 1 - (now - t) / W_D) : 1) * s;
+    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else { r = R0 + (R - R0) * Math.min(ph, 1); s = growOf(ph); }
+    const al = (now > t ? Math.max(0, 1 - (now - t) / W_D) : 1) * (ph < 0 ? s : 1);
     if (al <= 0) continue;
     ls.sort((a, b) => a - b);
     // いちばん離れているすき間は通らない（短い向きでつなぐ）
@@ -3390,7 +3428,11 @@ function draw(now, pf) {
   drawCenter(now, pf);
   const notes = run.notes, A = run.app, vis = now + A * 1.25 + .05;
   let last = run.first; while (last < notes.length && notes[last].t <= vis) last++;
-  for (let i = run.first; i < last; i++) { const n = notes[i]; if (n.type === 'slide' && !n.fin) drawSlidePath(n, now, pf); }
+  // いまなぞっているスライドを上に描く（次のスライドを下に敷く）
+  let act = Infinity; for (let i = run.first; i < last; i++) { const n = notes[i]; if (n.type === 'slide' && !n.fin && n.t <= now) { act = n.t; } }
+  for (let i = last - 1; i >= run.first; i--) { const n = notes[i]; if (n.type === 'slide' && !n.fin) drawSlidePath(n, now, pf, act); }
+  drawTexts(pf);   // 判定の文字はノーツの下に描く（次のノーツをかくさない）
+  drawRunLines(now, A);
   drawEachLines(now, notes, run.first, last, A);
   for (let i = last - 1; i >= run.first; i--) { const n = notes[i]; if (n.type === 'hold' && !n.fin) drawHold(n, now, pf); }
   for (let i = last - 1; i >= run.first; i--) { const n = notes[i]; if (isTouch(n) && !n.fin && !n.hid) drawTouch(n, now); }
@@ -3401,15 +3443,14 @@ function draw(now, pf) {
     if (ph < -.25) continue;
     let r, s = 1;
     // v183：判定の時刻を過ぎたノーツは、リングの外へ飛んでいかないようリングの上で止めて消す（縦画面だと画面の外まで動いていた）
-    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else r = R0 + (R - R0) * Math.min(ph, 1);
+    if (ph < 0) { r = R0; s = (ph + .25) / .25; } else { r = R0 + (R - R0) * Math.min(ph, 1); s = growOf(ph); }
     const al = now > n.t ? Math.max(0, 1 - (now - n.t) / W_D) : 1;
     const a = laneAng(n.lane), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
     if (n.star) drawStar(x, y, NS * 1.2 * s, n.brk ? brkC(n) : n.each ? C.each : C.slide, al, reduceMotion ? 0 : pf / 400, n.ex);
     else drawTap(x, y, NS * s, colOf(n), al, n.ex);
-    drawHand(x, y, NS * .44 * s, n.hand, al);
+    drawHand(x, y, NS * .44 * s, handOf(n), al);
   }
   for (let i = run.first; i < last; i++) { const n = notes[i]; if (n.type === 'slide' && !n.fin) drawSlideStar(n, now, pf); }
-  drawTexts(pf);
 }
 
 /* ================= layout ================= */
@@ -5473,7 +5514,7 @@ function syncForm() {
   $('#nlv').value = nlvPct(); $('#nsize').value = nsizePct(); $('#nauto').checked = settings.nauto !== false;
   $('#jofs').value = jofsMs(); $('#jauto').checked = settings.jauto !== false;
   $('#mmfit').checked = settings.mmfit !== false; $('#mmfitTxt').textContent = fitTxt(fitNow());
-  $('#hands').checked = settings.hands !== false;
+  $('#hands').checked = settings.hands !== false; $('#runln').checked = settings.runln !== false;
   ($('#m_' + (settings.practice ? 'prac' : settings.split ? 'split' : settings.life ? 'life' : settings.border ? 'bord' : 'play'))).checked = true;
   $(settings.allBrk ? '#b_all' : '#b_norm').checked = true;
   ($('#c_' + (minusOn() ? 'minus' : 'acc'))).checked = true;
@@ -5577,6 +5618,7 @@ $('#nauto').addEventListener('change', () => { settings.nauto = $('#nauto').chec
 $('#mmfit').addEventListener('change', () => { settings.mmfit = $('#mmfit').checked; saveSettings(); $('#mmfitTxt').textContent = fitTxt(fitNow()); });
 $('#jofs').addEventListener('input', () => { settings.jofs = +$('#jofs').value; outs(); saveSettings(); });
 $('#jauto').addEventListener('change', () => { settings.jauto = $('#jauto').checked; saveSettings(); });
+$('#runln').addEventListener('change', () => { settings.runln = $('#runln').checked; saveSettings(); });
 $('#hands').addEventListener('change', () => { settings.hands = $('#hands').checked; saveSettings(); });
 $('#setup').addEventListener('submit', e => { e.preventDefault(); startFromTitle(); });
 onTap($('#pauseBtn'), () => pause());
