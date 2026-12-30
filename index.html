@@ -546,7 +546,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v200</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v201</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -6458,11 +6458,30 @@ for (const id of ['#retryBtn', '#coachBtn', '#drillBtn', '#splitBtn', '#tokBtn']
 
 /* ================= boot ================= */
 let booted = false;
+/* 達成率の記録を一度だけリセットする（v201）：満点や判定の仕様が変わって、前の記録とくらべられなくなったため。
+   消すのは 曲ごとの最高達成率・4分割の区間の記録・今週の課題曲の達成率。消す前の記録は ACC_BAK に残しておく（戻せるように） */
+const ACC_RST = 'waiwai:accReset1', ACC_BAK = 'waiwai:accBak1';
+function resetAccOnce() {
+  const old = {};
+  try {
+    if (localStorage.getItem(ACC_RST)) return;
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^ringbeat:(best2|split):/.test(k)) old[k] = localStorage.getItem(k); }
+    const wk = localStorage.getItem('waiwai:weekly'), keys = Object.keys(old);
+    if (wk) old['waiwai:weekly'] = wk;
+    for (const k of keys) localStorage.removeItem(k);   // 先に消して場所を空けてから、控えを書く
+    localStorage.setItem(ACC_BAK, JSON.stringify(old));
+    localStorage.setItem(ACC_RST, String(Date.now()));
+    if (wk) { const st = JSON.parse(wk); if (st) { for (const id in st.rec || {}) if (st.rec[id]) st.rec[id].acc = null; if ('acc' in st) st.acc = null; localStorage.setItem('waiwai:weekly', JSON.stringify(st)); } }
+  } catch (e) {
+    // 控えを書けなかったときは元に戻す（記録をなくさない）
+    try { if (!localStorage.getItem(ACC_RST)) { localStorage.removeItem(ACC_BAK); for (const k in old) localStorage.setItem(k, old[k]); } } catch (e2) {}
+  }
+}
 function boot(data) {
   if (booted) return;
   booted = true;
   try {
-    loadSettings(); loadImports();
+    resetAccOnce(); loadSettings(); loadImports();
     if (data && data.settings) Object.assign(settings, data.settings);
     SONGS = { basic: buildSong(false), expert: buildSong(true) };
     resize();
