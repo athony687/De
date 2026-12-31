@@ -230,6 +230,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
 .card.dan{width:min(620px,100%)}
 .dan h2{margin:0;text-align:center;font:900 24px var(--body);letter-spacing:.14em}
 .dan .lead{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.dan-wk{margin:6px 0 10px;text-align:center;font:700 13px var(--body);color:var(--ink)}
 .dan-now{margin:0;text-align:center;font:900 15px var(--body);color:var(--ink)}
 .dan-now b{color:var(--gold);font-size:20px;margin-left:4px}
 .dan-list{display:grid;gap:8px}
@@ -546,7 +547,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v201</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v202</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -757,8 +758,9 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="danOv" class="overlay center" hidden aria-label="段位道場">
     <div class="card dan">
       <h2>段位道場</h2>
-      <p class="lead">決まった4曲を続けてプレイし、ライフを最後まで残せば合格です。ライフは4曲で共通で、GREAT −2・GOOD −3・MISS −5。1曲クリアするごとにライフが少し回復します（最初のライフより上にはなりません）。「段位認定」はライフ900で、0になっても4曲目まで続けます。「真段位」は段位認定の十段に合格すると挑戦でき、0になったらその場で不合格です。</p>
+      <p class="lead">週替わりの4曲を続けてプレイし、ライフを最後まで残せば合格です。曲は1週間ごとに入れかわり、取った段位は残ります。ライフは4曲で共通で、GREAT −2・GOOD −3・MISS −5。1曲クリアするごとにライフが少し回復します（最初のライフより上にはなりません）。「段位認定」はライフ900で、0になっても4曲目まで続けます。「真段位」は段位認定の十段に合格すると挑戦でき、0になったらその場で不合格です。</p>
       <p class="dan-now" id="danNow"></p>
+      <p class="dan-wk" id="danWk"></p>
       <div class="dan-list" id="danList"></div>
       <button type="button" class="ghost" id="danClose">閉じる</button>
     </div>
@@ -4888,7 +4890,9 @@ $('#weeklyBox').addEventListener('click', e => {
    ・真段位（真初段〜真十段・真皆伝・裏皆伝）：前の段位道場のコースそのまま。段位認定の十段に合格すると挑戦できる。
    ・ライフは4曲で共通。GREAT −2・GOOD −3・MISS −5（ライフモードと同じ）。真段位は0になったらその場で不合格。
    ・1曲クリアするごとに少し回復する（最初のライフより上にはならない）。
-   ・段位と曲は固定なので、同じコースに何度でも挑戦できる。コースの中はレベルの低い順で、4曲目がボス。
+   ・曲は1週間ごとに全コース入れかわる（v202・2026-12-31 が1週目の初日、毎週木曜の0時）。下の songs は1曲ごとのレベルの見本で、
+     その週の曲は danWeek() が同じレベルの収録曲から選ぶ。一度合格した段位は、曲が変わっても残る。
+   ・その週の間は、同じコースに何度でも挑戦できる。コースの中はレベルの低い順で、4曲目がボス。
    ・難しさの目安：五段（14.2×4・ライフ400・回復40）は、1曲あたり −120 くらい（14.2 で SS くらい）までなら合格できる。
      十段・皆伝はライフ300・回復20なので、1曲 −80 くらい（14.7〜14.9 で 99.4% くらい）が必要 */
 const DAN_COURSES = [
@@ -4903,6 +4907,7 @@ const DAN_COURSES = [
   { id: 'n08', name: '八段', life: 900, heal: 20, cont: true, songs: ['b:oshamascramb', 'b:birth', 'b:sage', 'b:ouroboros'] },
   { id: 'n09', name: '九段', life: 900, heal: 30, cont: true, songs: ['b:credits', 'b:raikiri', 'b:vertex', 'b:titania'] },
   { id: 'n10', name: '十段', life: 900, heal: 30, cont: true, songs: ['b:temptation', 'b:khymx', 'b:tsunagite', 'b:end'] },
+  // lvs：レベルの指定（Lv.15 は収録が4曲だけで毎週同じになるため、裏皆伝の前半2曲は 14.9 から選ぶ）
   // 真段位（段位認定の十段に合格すると挑戦できる・0になったらその場で終わり）。合格の記録は前の d01〜d12 をそのまま使う
   { id: 'd01', name: '真初段', shin: true, life: 500, heal: 50, songs: ['b:cphappy', 'b:cpgunjo', 'b:cpknock', 'b:etherstrike'] },
   { id: 'd02', name: '真二段', shin: true, life: 500, heal: 50, songs: ['b:folern', 'b:flower', 'b:ultrabk', 'b:p1q1d2mb'] },
@@ -4915,7 +4920,7 @@ const DAN_COURSES = [
   { id: 'd09', name: '真九段', shin: true, life: 300, heal: 30, songs: ['b:credits', 'b:raikiri', 'b:vertex', 'b:titania'] },
   { id: 'd10', name: '真十段', shin: true, life: 300, heal: 20, songs: ['b:temptation', 'b:khymx', 'b:tsunagite', 'b:end'] },
   { id: 'd11', name: '真皆伝', shin: true, life: 300, heal: 20, songs: ['b:ov3rclock', 'b:verforte', 'b:raputa', 'b:xaleid'] },
-  { id: 'd12', name: '裏皆伝', shin: true, life: 300, heal: 10, songs: ['b:tsunagite2', 'b:xaleid2', 'b:pandora15', 'b:vanta2'] },
+  { id: 'd12', name: '裏皆伝', lvs: [14.9, 14.9, 15, 15], shin: true, life: 300, heal: 10, songs: ['b:tsunagite2', 'b:xaleid2', 'b:pandora15', 'b:vanta2'] },
 ];
 const DAN_KEY = 'waiwai:dan', DAN_WAIT = 8;
 const danOv = $('#danOv');
@@ -4923,7 +4928,37 @@ let dan = null, danTimer = 0;
 const r0Dan = () => !!(dan && run && run.life && run.life.dan);
 function danLoad() { try { const v = JSON.parse(localStorage.getItem(DAN_KEY) || 'null'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
 function danSave(st) { try { localStorage.setItem(DAN_KEY, JSON.stringify(st)); } catch (e) {} }
-const danCourse = id => DAN_COURSES.find(c => c.id === id);
+const DANWK_KEY = 'waiwai:danwk', DAN_DAY0 = Date.UTC(2026, 11, 31) / 864e5;
+function danWeekNow() {
+  const d = new Date(), n = Math.max(0, Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5) - DAN_DAY0), w = Math.floor(n / 7);
+  const e = new Date((DAN_DAY0 + (w + 1) * 7) * 864e5);
+  return { w, left: 7 - n % 7, next: `${e.getUTCMonth() + 1}/${e.getUTCDate()}` };
+}
+// その週の曲を選ぶ：レベルごとに収録曲を並べておき、週ごとに続きから順に使う（同じ曲は、そのレベルの曲を使い切るまで出ない）
+function danPick(w) {
+  const lv = id => { const b = BUNDLED.find(x => x.id === id); return b ? wkLv(b.lv) : 0; };
+  const orig = new Set(DAN_COURSES.flatMap(c => c.songs)), pool = {}, slots = {}, out = {}, key = c => c.songs.join();
+  for (const b of BUNDLED) if (!b.allBrkOf) (pool[wkLv(b.lv)] || (pool[wkLv(b.lv)] = [])).push(b.id);
+  const cs = DAN_COURSES.filter((c, i) => DAN_COURSES.findIndex(x => key(x) === key(c)) === i);   // 段位認定と真段位は同じ曲
+  for (const c of cs) { out[key(c)] = []; c.songs.forEach((id, k) => { const l = c.lvs ? c.lvs[k] : lv(id); (slots[l] || (slots[l] = [])).push([key(c), k]); }); }
+  for (const l in slots) {
+    const h = id => chartHash('dan' + l + id + id), a = (pool[l] || []).sort((x, y) => orig.has(x) - orig.has(y) || h(x) - h(y)), n = slots[l].length;
+    slots[l].forEach(([k, i], j) => { out[k][i] = a[(w * n + j) % a.length]; });
+  }
+  const songs = {}; for (const c of DAN_COURSES) songs[c.id] = out[key(c)];
+  return songs;
+}
+// 選んだ曲は保存しておく（週の途中で収録曲が増えても、その週の曲は変えない）
+function danWeek() {
+  const n = danWeekNow(); let v = null;
+  try { v = JSON.parse(localStorage.getItem(DANWK_KEY) || 'null'); } catch (e) {}
+  if (!v || v.w !== n.w || !v.songs || !DAN_COURSES.every(c => Array.isArray(v.songs[c.id]) && v.songs[c.id].length === c.songs.length && v.songs[c.id].every(id => BUNDLED.some(b => b.id === id)))) {
+    v = { w: n.w, songs: danPick(n.w) };
+    try { localStorage.setItem(DANWK_KEY, JSON.stringify(v)); } catch (e) {}
+  }
+  return { ...n, songs: v.songs };
+}
+const danCourse = (id, wk = danWeek()) => { const c = DAN_COURSES.find(x => x.id === id); return c && { ...c, songs: wk.songs[id], wk: wk.w }; };
 const danSongs = c => c.songs.map(id => BUNDLED.find(b => b.id === id)).filter(Boolean);
 // 真段位は、段位認定の十段に合格するか、前に真段位の記録があれば挑戦できる
 const danShinOpen = (st = danLoad()) => !!((st.n10 && st.n10.pass) || DAN_COURSES.some(c => c.shin && st[c.id] && (st[c.id].pass || st[c.id].tries)));
@@ -4932,21 +4967,22 @@ const danLvTxt = bd => String(bd.lv || '').replace(/^Lv\./, '');
 function danTop(st = danLoad()) { let top = null; for (const c of DAN_COURSES) if (st[c.id] && st[c.id].pass) top = c; return top; }
 function renderDanBtn() { const t = danTop(); $('#danNowTxt').textContent = t ? `いまの段位：${t.name}` : '段位なし（初段から挑戦）'; }
 function danRecTxt(rc, n) {
-  if (!rc) return '未挑戦';
+  if (!rc) return '今週は未挑戦';
   if (rc.pass) return `✓ 合格 · 残りライフ ${rc.left}`;
   if (rc.far != null) { const k = Math.floor(rc.far), pr = rc.far - k; return `不合格 · 最高 TRACK ${Math.min(n, k + 1)} の ${Math.floor(pr * 100)}% まで`; }
-  return '未挑戦';
+  return '今週は未挑戦';
 }
 function openDan() {
   const st = danLoad(), top = danTop(st);
   $('#danNow').innerHTML = top ? `いまの段位<b>${esc(top.name)}</b>` : 'まだ段位はありません。初段から挑戦しよう';
-  const shinOpen = danShinOpen(st);
-  const row = c => {
-    const ss = danSongs(c), rc = st[c.id];
+  const shinOpen = danShinOpen(st), wk = danWeek();
+  $('#danWk').innerHTML = `<b>第${wk.w + 1}週の課題曲</b> あと${wk.left}日（${wk.next} に全コース入れかわり）`;
+  const row = c0 => {
+    const c = danCourse(c0.id, wk), ss = danSongs(c), got = !!(st[c.id] && st[c.id].pass), rc = st[c.id] && st[c.id].wk && st[c.id].wk.w === wk.w ? st[c.id].wk : null;
     if (ss.length < c.songs.length) return '';
     const lock = c.shin && !shinOpen;
-    return `<div class="dan-row${rc && rc.pass ? ' pass' : ''}${lock ? ' lock' : ''}">
-      <div class="dan-h"><b>${esc(c.name)}</b><small>ライフ ${c.life} · 1曲ごとに回復 +${c.heal}</small><span class="dan-st">${lock ? '十段に合格すると挑戦できます' : esc(danRecTxt(rc, ss.length)) + (rc && rc.tries ? ` · 挑戦 ${rc.tries}回` : '')}</span></div>
+    return `<div class="dan-row${got ? ' pass' : ''}${lock ? ' lock' : ''}">
+      <div class="dan-h"><b>${esc(c.name)}</b><small>ライフ ${c.life} · 1曲ごとに回復 +${c.heal}</small><span class="dan-st">${lock ? '十段に合格すると挑戦できます' : (got ? '取得済み · ' : '') + esc(danRecTxt(rc, ss.length)) + (rc && rc.tries ? ` · 挑戦 ${rc.tries}回` : '')}</span></div>
       <ol class="dan-songs">${ss.map(bd => `<li>${esc(bd.title)}<small>${esc(bd.label)} ${esc(danLvTxt(bd))}</small></li>`).join('')}</ol>
       <button type="button" data-dan="${c.id}" aria-label="${esc(c.name)}に挑戦"${lock ? ' disabled' : ''}>${lock ? '🔒' : '挑戦'}</button>
     </div>`;
@@ -5032,7 +5068,10 @@ function danAfter(r, acc) {
     return;
   }
   // 最後の曲を終えた・ライフが0になった：合否を出して記録する
-  const pass = !failed && !(d.zero >= 0), st = danLoad(), before = danTop(st), rc = st[d.c.id] || (st[d.c.id] = {});
+  const pass = !failed && !(d.zero >= 0), st = danLoad(), before = danTop(st), all = st[d.c.id] || (st[d.c.id] = {});
+  // 記録は週ごと（曲が変わるため）。段位そのもの（all.pass）は週が変わっても残す
+  const rc = all.wk && all.wk.w === d.c.wk ? all.wk : (all.wk = { w: d.c.wk });
+  all.tries = (+all.tries || 0) + 1; if (pass) all.pass = true;
   rc.tries = (+rc.tries || 0) + 1;
   let note = '';
   if (pass) {
