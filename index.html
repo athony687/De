@@ -547,7 +547,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v202</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v203</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -934,14 +934,23 @@ const JUDGE_PRESETS = {
 const STRICT_F = 6 / 5, STRICT_L = 12 / 11;
 const strictD = d => d * (d < 0 ? STRICT_F : STRICT_L);
 /* タップ・ホールドの始点は、maimai の結果に合わせる（v195）。
-   maimai DX NET の直近43プレイ（12/22〜24、達成率80%以上）で、GREAT・GOOD が FAST / LATE で出た割合：
-     13+・14 … FAST 2.31%・LATE 1.66%   14+ … FAST 4.42%・LATE 2.66%
+   maimai DX NET の直近46プレイ（2026-12-30〜2027-01-02、達成率80%以上。v203 で更新）で、GREAT・GOOD が FAST / LATE で出た割合
+   （叩けたタップ・ホールド・BREAK の中での割合）：
+     14以下 … FAST 2.31%・LATE 2.14%   14+ … FAST 3.67%・LATE 2.51%
+     前（12/22〜24 の43プレイ）は 14以下 2.31%・1.66%、14+ 4.42%・2.66%
    waiwai で叩いたずれが、この割合で PERFECT から外れるように、PERFECT の幅を 早い側・遅い側 べつべつに決める（直近20プレイの真ん中の値）。
    v196：waiwai は maimai より厳しくしたいので、合わせた幅をさらに FIT_HARD 倍にせまくする。
    いちばん広くても 40ms（maimai は ±50ms）、せまくても 28ms。取れる範囲（±150ms）は変えない。スライド・タッチは上の倍率のまま */
 const FIT_DEF = [50 / STRICT_F, 50 / STRICT_L], FIT_HARD = .8, FIT_MIN = 28, FIT_MAX = 50 * FIT_HARD, FIT_N = 20;
 const fitHard = w => w.map(x => clamp(x * FIT_HARD, FIT_MIN, FIT_MAX));
-const fitTarget = v => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); return m && +m[1] >= 14.6 ? [.0442, .0266] : [.0231, .0166]; };
+const FIT_TGT = { 1: [[.0231, .0166], [.0442, .0266]], 2: [[.0231, .0214], [.0367, .0251]] }, FIT_TV = 2;   // 番号は割合の版。履歴の e.tv に残す（ないものは 1）
+const fitTarget = (v, tv = FIT_TV) => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); return FIT_TGT[tv][m && +m[1] >= 14.6 ? 1 : 0]; };
+// 前の割合で出した幅を、いまの割合の幅に直す（ずれが正規分布だとみなす）
+function fitConv(q, v, tv) {
+  if (tv === FIT_TV || !FIT_TGT[tv]) return q;
+  const [f0, l0] = fitTarget(v, tv), [f, l] = fitTarget(v), sg = -(q[0] + q[1]) / (zInv(f0) + zInv(l0));
+  return sg > 0 ? [q[0] + sg * (zInv(f0) - zInv(f)), q[1] + sg * (zInv(l0) - zInv(l))] : q;
+}
 let tapW = fitHard(FIT_DEF);
 const strictT = d => d * 50 / (d < 0 ? tapW[0] : tapW[1]);
 // 標準正規分布の逆関数（0 < p < .5）
@@ -957,7 +966,7 @@ function fitFromDevs(devs, v) {
 }
 // ずれを残していない前の履歴（v194 まで）は、FAST・LATE の数とそのときの幅から推定する
 function fitFromHist(e) {
-  if (e.q) { const k = Number.isFinite(e.j) ? e.j - jofsMs() : 0; return [e.q[0] - k, e.q[1] + k]; }   // 判定タイミングを動かしたぶんを直す
+  if (e.q) { const k = Number.isFinite(e.j) ? e.j - jofsMs() : 0, q = fitConv(e.q, e.v, e.tv || 1); return [q[0] - k, q[1] + k]; }   // 判定タイミングを動かしたぶんを直す
   const n = e.c[0] + e.c[1] + e.c[2] + e.c[3]; if (n < 100) return null;
   const zf = zInv((e.f + .5) / (n + 1)), zl = zInv((e.s + .5) / (n + 1)), w = e.w || FIT_DEF, sg = (w[0] + w[1]) / -(zf + zl);
   if (!(sg > 0)) return null;
@@ -5440,7 +5449,7 @@ function histAdd(r, ch, acc) {
   if (ch.allBrk) e.k = 1;
   // 判定を maimai に合わせるための記録：そのときの幅・判定タイミングと、このプレイで合う幅
   e.w = tapW.map(x => Math.round(x * 10) / 10); e.j = jofsMs();
-  { const q = full && !failed ? fitFromDevs(r.devs, e.v) : null; if (q) e.q = q; }
+  { const q = full && !failed ? fitFromDevs(r.devs, e.v) : null; if (q) { e.q = q; e.tv = FIT_TV; } }
   if (tags.length) e.g = tags;
   if (full) e.u = 1;
   if (failed) e.x = 1;
