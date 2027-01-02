@@ -547,7 +547,7 @@ details ul{margin:10px 0 0;padding-left:1.1em;display:grid;gap:6px}
   <section id="titleOv" class="overlay title" aria-label="曲選択">
     <button id="fsBtn2" class="icon-btn fs-btn title-fs" type="button" aria-label="全画面表示"></button>
     <header class="brand">
-      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v203</span></p>
+      <p class="eyebrow">8方向・円形リズムゲーム <span id="verTxt">v204</span></p>
       <h1 class="logo">wai<span>wai</span></h1>
       <button type="button" class="plate" id="plateBtn" aria-label="レートの内わけを見る"><span class="rt"><small>RATE</small><b id="rateNow">0</b></span><span id="plateSub"></span></button>
     </header>
@@ -936,15 +936,15 @@ const strictD = d => d * (d < 0 ? STRICT_F : STRICT_L);
 /* タップ・ホールドの始点は、maimai の結果に合わせる（v195）。
    maimai DX NET の直近46プレイ（2026-12-30〜2027-01-02、達成率80%以上。v203 で更新）で、GREAT・GOOD が FAST / LATE で出た割合
    （叩けたタップ・ホールド・BREAK の中での割合）：
-     14以下 … FAST 2.31%・LATE 2.14%   14+ … FAST 3.67%・LATE 2.51%
+     全レベル共通 … FAST 2.68%・LATE 2.24%（v204 でレベル別をやめて統一。v203 は 14以下 2.31%・2.14%、14+ 3.67%・2.51%）
      前（12/22〜24 の43プレイ）は 14以下 2.31%・1.66%、14+ 4.42%・2.66%
    waiwai で叩いたずれが、この割合で PERFECT から外れるように、PERFECT の幅を 早い側・遅い側 べつべつに決める（直近20プレイの真ん中の値）。
    v196：waiwai は maimai より厳しくしたいので、合わせた幅をさらに FIT_HARD 倍にせまくする。
    いちばん広くても 40ms（maimai は ±50ms）、せまくても 28ms。取れる範囲（±150ms）は変えない。スライド・タッチは上の倍率のまま */
 const FIT_DEF = [50 / STRICT_F, 50 / STRICT_L], FIT_HARD = .8, FIT_MIN = 28, FIT_MAX = 50 * FIT_HARD, FIT_N = 20;
 const fitHard = w => w.map(x => clamp(x * FIT_HARD, FIT_MIN, FIT_MAX));
-const FIT_TGT = { 1: [[.0231, .0166], [.0442, .0266]], 2: [[.0231, .0214], [.0367, .0251]] }, FIT_TV = 2;   // 番号は割合の版。履歴の e.tv に残す（ないものは 1）
-const fitTarget = (v, tv = FIT_TV) => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); return FIT_TGT[tv][m && +m[1] >= 14.6 ? 1 : 0]; };
+const FIT_TGT = { 1: [[.0231, .0166], [.0442, .0266]], 2: [[.0231, .0214], [.0367, .0251]], 3: [[.0268, .0224]] }, FIT_TV = 3;   // 番号は割合の版。履歴の e.tv に残す（ないものは 1）
+const fitTarget = (v, tv = FIT_TV) => { const m = /(\d+(?:\.\d+)?)/.exec(String(v || '')); const g = FIT_TGT[tv]; return g[g.length > 1 && m && +m[1] >= 14.6 ? 1 : 0]; };   // 3 からは全レベル共通
 // 前の割合で出した幅を、いまの割合の幅に直す（ずれが正規分布だとみなす）
 function fitConv(q, v, tv) {
   if (tv === FIT_TV || !FIT_TGT[tv]) return q;
